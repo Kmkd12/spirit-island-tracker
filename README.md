@@ -7,6 +7,32 @@ scenarios you have played, and in which combinations.
 It is a single `.exe`. There is nothing to install, and your games are stored inside the
 program file itself, so that one file is all there is to keep, back up or move.
 
+> **This project was written entirely by AI.** Every line of the code, the user interface,
+> the tests and this README was produced by an AI model (Anthropic's Claude, working in
+> Claude Code). No part of it was written by hand. See
+> [Written by AI](#written-by-ai) below.
+
+## Written by AI
+
+This is stated up front so that nobody has to find it out later:
+
+- **All of it is AI output.** The Rust code, the HTML/CSS/JavaScript interface, the test
+  scripts, the commit messages and this page were written by Claude. The repository owner
+  wrote none of it and makes no claim to have.
+- **The owner's part** was to say what the program should do, choose between the options
+  the AI proposed, and use the result to record their own games.
+- **Nobody has reviewed the code by hand.** What stands behind it is testing: the
+  comparison against Excel described under
+  [How closely it follows the workbook](#how-closely-it-follows-the-workbook), automated
+  tests of saving, crash recovery and updating, and ordinary use. Treat it accordingly.
+- **The original design is human work, and not this project's.** The workbook this program
+  adapts was made by the people credited in the next section. The AI re-implemented their
+  spreadsheet as a program; it did not come up with the tracker.
+
+If you prefer not to use AI-written software, this project is not for you, and that is a
+perfectly fine choice. Bug reports about what the program does are welcome. Objections to
+the fact that it was written by AI are not something this repository can act on.
+
 ## Where this comes from
 
 **This program is an adaptation of the "Spirit Island Tracker" Excel workbook by
@@ -17,7 +43,8 @@ The statistics, the difficulty and score rules, the randomizer and the list of g
 all follow that workbook. The idea, the design and the formulas are theirs. This project only
 re-implements them as a program, because the workbook holds roughly 900,000 formulas and
 can take a minute or more to open and recalculate. The workbook is not included in this
-repository. Mistakes in the adaptation are mine, not the original authors'.
+repository. Mistakes in the adaptation come from this project, not from the original
+authors.
 
 *Spirit Island* is a game by R. Eric Reuss, published by Greater Than Games. This is an
 unofficial, fan-made tool and is not affiliated with or endorsed by them. The names of
@@ -127,6 +154,8 @@ Since then the program deliberately departs from the workbook in a few places:
 
 ## Credits
 
+- This program (code, interface, tests, documentation): written by AI — Anthropic's Claude,
+  in Claude Code — at the direction of the repository owner.
 - Original "Spirit Island Tracker" Excel workbook: BoardGameGeek user **thepov**.
 - Layout and formatting that workbook builds on: BoardGameGeek user **MaxRE**.
 - *Spirit Island*: R. Eric Reuss, Greater Than Games.
