@@ -5,6 +5,7 @@ edition = "2021"
 description = "Play history and statistics for the board game Spirit Island, in a single Windows executable. Adapted from the Spirit Island Tracker Excel workbook by BoardGameGeek user thepov."
 repository = "https://github.com/Kmkd12/spirit-island-tracker"
 readme = "README.md"
+license = "Unlicense"
 publish = false
 
 [[bin]]

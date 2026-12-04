@@ -7,31 +7,11 @@ scenarios you have played, and in which combinations.
 It is a single `.exe`. There is nothing to install, and your games are stored inside the
 program file itself, so that one file is all there is to keep, back up or move.
 
-> **This project was written entirely by AI.** Every line of the code, the user interface,
-> the tests and this README was produced by an AI model (Anthropic's Claude, working in
-> Claude Code). No part of it was written by hand. See
-> [Written by AI](#written-by-ai) below.
-
 ## Written by AI
 
-This is stated up front so that nobody has to find it out later:
-
-- **All of it is AI output.** The Rust code, the HTML/CSS/JavaScript interface, the test
-  scripts, the commit messages and this page were written by Claude. The repository owner
-  wrote none of it and makes no claim to have.
-- **The owner's part** was to say what the program should do, choose between the options
-  the AI proposed, and use the result to record their own games.
-- **Nobody has reviewed the code by hand.** What stands behind it is testing: the
-  comparison against Excel described under
-  [How closely it follows the workbook](#how-closely-it-follows-the-workbook), automated
-  tests of saving, crash recovery and updating, and ordinary use. Treat it accordingly.
-- **The original design is human work, and not this project's.** The workbook this program
-  adapts was made by the people credited in the next section. The AI re-implemented their
-  spreadsheet as a program; it did not come up with the tracker.
-
-If you prefer not to use AI-written software, this project is not for you, and that is a
-perfectly fine choice. Bug reports about what the program does are welcome. Objections to
-the fact that it was written by AI are not something this repository can act on.
+**All of it is AI output.** The Rust code, the HTML/CSS/JavaScript interface, the test
+scripts, the commit messages and this page were written by Claude (Anthropic's AI model,
+working in Claude Code). The repository owner wrote none of it and makes no claim to have.
 
 ## Where this comes from
 
@@ -151,6 +131,14 @@ Since then the program deliberately departs from the workbook in a few places:
   grid, "how it ended", per-game notes and hand-typed scores are additions that the
   workbook does not have.
 - The workbook's images are left out.
+
+## License
+
+Public domain, under [The Unlicense](LICENSE): copy it, change it, sell it, do anything you
+like with it, with no conditions and no need to ask or give credit.
+
+This covers this program only. The original Excel workbook belongs to its authors, and
+*Spirit Island* and the names of its content belong to their owners.
 
 ## Credits
 
