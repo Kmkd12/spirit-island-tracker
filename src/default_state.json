@@ -1,0 +1,607 @@
+{
+ "settings": {
+  "aspects": "Separate"
+ },
+ "content": {
+  "sets": [
+   {
+    "name": "Core",
+    "owned": true
+   },
+   {
+    "name": "Branch & Claw",
+    "owned": true
+   },
+   {
+    "name": "Jagged Earth",
+    "owned": true
+   },
+   {
+    "name": "Feather & Flame",
+    "owned": true
+   },
+   {
+    "name": "Horizons",
+    "owned": true
+   },
+   {
+    "name": "Nature Incarnate",
+    "owned": true
+   }
+  ],
+  "spirits": [
+   {
+    "name": "A Spread of Rampant Green",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "Bringer of Dreams and Nightmares",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "Downpour Drenches the World",
+    "set": "Feather & Flame",
+    "image": ""
+   },
+   {
+    "name": "Finder of Paths Unseen",
+    "set": "Feather & Flame",
+    "image": ""
+   },
+   {
+    "name": "Fractured Days Split the Sky",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Grinning Trickster Stirs Up Trouble",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Heart of the Wildfire",
+    "set": "Feather & Flame",
+    "image": ""
+   },
+   {
+    "name": "Keeper of the Forbidden Wilds",
+    "set": "Branch & Claw",
+    "image": ""
+   },
+   {
+    "name": "Lightning's Swift Strike",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "Lure of the Deep Wilderness",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Many Minds Move as One",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Ocean's Hungry Grasp",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "River Surges in Sunlight",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "Serpent Slumbering Beneath the Island",
+    "set": "Feather & Flame",
+    "image": ""
+   },
+   {
+    "name": "Shadows Flicker like Flame",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "Sharp Fangs Behind the Leaves",
+    "set": "Branch & Claw",
+    "image": ""
+   },
+   {
+    "name": "Shifting Memory of Ages",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Shroud of Silent Mist",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Starlight Seeks Its Form",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Stone's Unyielding Defiance",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Thunderspeaker",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "Vengenace as a Burning Plague",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Vital Strength of the Earth",
+    "set": "Core",
+    "image": ""
+   },
+   {
+    "name": "Volcano Looming High",
+    "set": "Jagged Earth",
+    "image": ""
+   },
+   {
+    "name": "Devouring Teeth Lurk Underfoot",
+    "set": "Horizons",
+    "image": ""
+   },
+   {
+    "name": "Eyes Watch From the Trees",
+    "set": "Horizons",
+    "image": ""
+   },
+   {
+    "name": "Fathomless Mud of the Swamp",
+    "set": "Horizons",
+    "image": ""
+   },
+   {
+    "name": "Rising Heat of Stone and Sand",
+    "set": "Horizons",
+    "image": ""
+   },
+   {
+    "name": "Sun-Bright Whirlwind",
+    "set": "Horizons",
+    "image": ""
+   },
+   {
+    "name": "Ember-Eyed Behemoth",
+    "set": "Nature Incarnate",
+    "image": ""
+   },
+   {
+    "name": "Towering Roots of the Jungle",
+    "set": "Nature Incarnate",
+    "image": ""
+   },
+   {
+    "name": "Hearth Vigil",
+    "set": "Nature Incarnate",
+    "image": ""
+   },
+   {
+    "name": "Breath of Darkness Down Your Spine",
+    "set": "Nature Incarnate",
+    "image": ""
+   },
+   {
+    "name": "Relentless Gaze of the Sun",
+    "set": "Nature Incarnate",
+    "image": ""
+   },
+   {
+    "name": "Wandering Voices Keens Delirium",
+    "set": "Nature Incarnate",
+    "image": ""
+   },
+   {
+    "name": "Wounded Waters Bleeding",
+    "set": "Nature Incarnate",
+    "image": ""
+   },
+   {
+    "name": "Dances Up Earthquakes",
+    "set": "Nature Incarnate",
+    "image": ""
+   }
+  ],
+  "aspects": [
+   {
+    "name": "Immense",
+    "spirit": "Lightning's Swift Strike",
+    "set": "Feather & Flame"
+   },
+   {
+    "name": "Pandemonium",
+    "spirit": "Lightning's Swift Strike",
+    "set": "Jagged Earth"
+   },
+   {
+    "name": "Wind",
+    "spirit": "Lightning's Swift Strike",
+    "set": "Jagged Earth"
+   },
+   {
+    "name": "Sunshine",
+    "spirit": "River Surges in Sunlight",
+    "set": "Jagged Earth"
+   },
+   {
+    "name": "Travel",
+    "spirit": "River Surges in Sunlight",
+    "set": "Feather & Flame"
+   },
+   {
+    "name": "Reach",
+    "spirit": "Shadows Flicker like Flame",
+    "set": "Jagged Earth"
+   },
+   {
+    "name": "Amorphous",
+    "spirit": "Shadows Flicker like Flame",
+    "set": "Feather & Flame"
+   },
+   {
+    "name": "Foreboding",
+    "spirit": "Shadows Flicker like Flame",
+    "set": "Feather & Flame"
+   },
+   {
+    "name": "Madness",
+    "spirit": "Shadows Flicker like Flame",
+    "set": "Jagged Earth"
+   },
+   {
+    "name": "Resilience",
+    "spirit": "Vital Strength of the Earth",
+    "set": "Feather & Flame"
+   },
+   {
+    "name": "Might",
+    "spirit": "Vital Strength of the Earth",
+    "set": "Feather & Flame"
+   },
+   {
+    "name": "Dark Fire",
+    "spirit": "Shadows Flicker Like Flame",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Deeps",
+    "spirit": "Ocean's Hungry Grasp",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Haven",
+    "spirit": "River Surges in Sunlight",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Nourishing",
+    "spirit": "Vital Strength of the Earth",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Sparking",
+    "spirit": "Lightning's Swift Strike",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Regrowth",
+    "spirit": "A Spread of Rampant Green",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Tangles",
+    "spirit": "A Spread of Rampant Green",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Enticing",
+    "spirit": "Bringer of Dreams and Nightmares",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Violence",
+    "spirit": "Bringer of Dreams and Nightmares",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Tactician",
+    "spirit": "Thunderspeaker",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Warrior",
+    "spirit": "Thunderspeaker",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Encircle",
+    "spirit": "Sharp Fangs Behind the Leaves",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Unconstrained",
+    "spirit": "Sharp Fangs Behind the Leaves",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Spreading Hostility",
+    "spirit": "Keeper of the Forbidden Wilds",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Locus",
+    "spirit": "Serpent Slumbering Beneath the Island",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Transforming",
+    "spirit": "Heart of the Wildfire",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Intensify",
+    "spirit": "Shifting Memory of Ages",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Mentor",
+    "spirit": "Shifting Memory of Ages",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Lair",
+    "spirit": "Lure of the Deep Wilderness",
+    "set": "Nature Incarnate"
+   },
+   {
+    "name": "Stranded",
+    "spirit": "Shroud of Silent Mist",
+    "set": "Nature Incarnate"
+   }
+  ],
+  "adversaries": [
+   {
+    "name": "The Kingdom of Brandenburg-Prussia",
+    "set": "Core",
+    "image": "",
+    "diff": [
+     1,
+     2,
+     4,
+     6,
+     7,
+     9,
+     10
+    ]
+   },
+   {
+    "name": "The Kingdom of England",
+    "set": "Core",
+    "image": "",
+    "diff": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "name": "The Kingdom of France (Plantation Colony)",
+    "set": "Branch & Claw",
+    "image": "",
+    "diff": [
+     2,
+     3,
+     4,
+     7,
+     8,
+     9,
+     10
+    ]
+   },
+   {
+    "name": "The Hapsburg Monarchy (Livestock Colony)",
+    "set": "Jagged Earth",
+    "image": "",
+    "diff": [
+     2,
+     3,
+     5,
+     6,
+     8,
+     9,
+     10
+    ]
+   },
+   {
+    "name": "The Tsardom of Russia",
+    "set": "Jagged Earth",
+    "image": "",
+    "diff": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "name": "The Kingdom of Scotland",
+    "set": "Feather & Flame",
+    "image": "",
+    "diff": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     8,
+     10
+    ]
+   },
+   {
+    "name": "The Kingdom of Sweden",
+    "set": "Core",
+    "image": "",
+    "diff": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "name": "Hapsburg Mining Expedition",
+    "set": "Nature Incarnate",
+    "image": "",
+    "diff": [
+     1,
+     3,
+     4,
+     5,
+     7,
+     9,
+     10
+    ]
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "A Diversity of Spirits",
+    "set": "Feather & Flame",
+    "image": "",
+    "diff": 0
+   },
+   {
+    "name": "Blitz",
+    "set": "Core",
+    "image": "",
+    "diff": 0
+   },
+   {
+    "name": "Dahan Insurrection",
+    "set": "Core",
+    "image": "",
+    "diff": 4
+   },
+   {
+    "name": "Despicable Theft",
+    "set": "Jagged Earth",
+    "image": "",
+    "diff": 2
+   },
+   {
+    "name": "Elemental Invocation",
+    "set": "Jagged Earth",
+    "image": "",
+    "diff": 1
+   },
+   {
+    "name": "Guard the Isle's Heart",
+    "set": "Core",
+    "image": "",
+    "diff": 0
+   },
+   {
+    "name": "Powers Long Forgotten",
+    "set": "Branch & Claw",
+    "image": "",
+    "diff": 1
+   },
+   {
+    "name": "Rituals of Terror",
+    "set": "Core",
+    "image": "",
+    "diff": 3
+   },
+   {
+    "name": "Rituals of the Destroying Flame",
+    "set": "Branch & Claw",
+    "image": "",
+    "diff": 3
+   },
+   {
+    "name": "Second Wave",
+    "set": "Branch & Claw",
+    "image": "",
+    "diff": 0
+   },
+   {
+    "name": "The Great River",
+    "set": "Jagged Earth",
+    "image": "",
+    "diff": 3
+   },
+   {
+    "name": "Ward the Shores",
+    "set": "Branch & Claw",
+    "image": "",
+    "diff": 2
+   },
+   {
+    "name": "Varied Terrains",
+    "set": "Feather & Flame",
+    "image": "",
+    "diff": 2
+   },
+   {
+    "name": "Destiny Unfolds",
+    "set": "Nature Incarnate",
+    "image": "",
+    "diff": -2
+   },
+   {
+    "name": "Surges of Colonization",
+    "set": "Nature Incarnate",
+    "image": "",
+    "diff": 2
+   },
+   {
+    "name": "Surges of Colonization - Larger Surges",
+    "set": "Nature Incarnate",
+    "image": "",
+    "diff": 7
+   }
+  ]
+ },
+ "games": [],
+ "notes": {
+  "spirits": {},
+  "adversaries": {},
+  "scenarios": {}
+ },
+ "randomizer": {
+  "adversary": true,
+  "scenario": false,
+  "spirits": 2
+ },
+ "views": {
+  "spiritCombos": "Wins",
+  "adversaryCombos": "Highest Score",
+  "scenarioCombos": "Highest Score",
+  "advSce": "Highest Score",
+  "sas": "Plays"
+ }
+}

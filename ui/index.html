@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spirit Island Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c2924'/%3E%3Cpath d='M32 10c10 8 16 16 16 25a16 16 0 0 1-32 0c0-9 6-17 16-25z' fill='%23f2a600'/%3E%3Ccircle cx='32' cy='37' r='7' fill='%231c2924'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f5f4f0; --surface: #ffffff; --ink: #191919; --ink2: #666666; --ink3: #9a9a9a; --line: #e7e7e7; --border: rgba(11,11,11,.12); --hover: #f6f6f3;
+  --side: #1c2924; --side-ink: #e2e9e4; --side-mute: #8da097; --side-on: #2e4239;
+  --accent: #1b64be; --accent-ink: #ffffff; --focus: #338ced;
+  --good: #0aac23; --crit: #dc3c3d; --good-bg: rgba(10,172,35,.12); --crit-bg: rgba(220,60,61,.11);
+  --cell0: #f1f0ec; --track: #cce3fd; --fill: #257de0;
+  --h1: #cce3fd; --h2: #9dc8f7; --h3: #6aabf1; --h4: #338ced; --h5: #2370cd; --h6: #1757ac; --h7: #0e3d7e;
+  --ht-a: #191919; --ht-b: #191919; --ht-c: #ffffff;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --ink3: #6e6e6e; --line: #303030; --border: rgba(255,255,255,.13); --hover: #212121;
+    --side: #111815; --side-ink: #dfe7e1; --side-mute: #7d8f86; --side-on: #24332c;
+    --accent: #338ced; --accent-ink: #0b0b0b; --focus: #6aabf1;
+    --good-bg: rgba(10,172,35,.2); --crit-bg: rgba(220,60,61,.22);
+    --cell0: #222222; --track: #0e3d7e; --fill: #338ced;
+    --h1: #0e3d7e; --h2: #1757ac; --h3: #2370cd; --h4: #338ced; --h5: #6aabf1; --h6: #9dc8f7; --h7: #cce3fd;
+    --ht-a: #ffffff; --ht-b: #0b0b0b; --ht-c: #0b0b0b;
+    --shadow: 0 1px 2px rgba(0,0,0,.5);
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; font: 14px system-ui, "Segoe UI", "Microsoft JhengHei UI", "Microsoft YaHei UI", sans-serif; color: var(--ink); background: var(--plane); }
+button, input, select { font: inherit; color: inherit; }
+.muted { color: var(--ink3); }
+
+/* sidebar */
+#side { flex: none; width: 212px; display: flex; flex-direction: column; background: var(--side); color: var(--side-ink); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 14px; font-weight: 600; font-size: 15px; line-height: 1.15; }
+.brand svg { flex: none; }
+.brand small { display: block; font-weight: 400; font-size: 12px; color: var(--side-mute); }
+#nav { flex: 1; overflow-y: auto; padding: 2px 10px 10px; }
+#nav h4 { margin: 16px 8px 5px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--side-mute); }
+#nav button { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--side-ink); padding: 7px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+#nav button:hover { background: rgba(255,255,255,.06); }
+#nav button.on { background: var(--side-on); font-weight: 600; box-shadow: inset 3px 0 0 #f2a600; }
+#status { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 18px; font-size: 12px; color: var(--side-mute); border-top: 1px solid rgba(255,255,255,.07); }
+#status i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+#status.busy i { background: #f2a600; }
+#status.err { color: #fff; background: #a3262b; }
+#status.err i { background: #fff; }
+
+/* main */
+#col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#warn { flex: none; background: #fff4ce; color: #3d3200; border-bottom: 1px solid #e6c34a; padding: 8px 28px; }
+#main { flex: 1; min-height: 0; position: relative; }
+#main > section { position: absolute; inset: 0; overflow: hidden; }
+#main > section[hidden] { display: block; visibility: hidden; }
+.page { height: 100%; display: flex; flex-direction: column; }
+.ph { flex: none; display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; padding: 22px 28px 14px; }
+.ph h1 { margin: 0; font-size: 22px; font-weight: 650; }
+.ph p { margin: 4px 0 0; color: var(--ink2); max-width: 760px; }
+.tools { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pb { flex: 1; min-height: 0; overflow: auto; padding: 2px 28px 28px; }
+.pb.fit { overflow: hidden; display: flex; flex-direction: column; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+.scroller { flex: 0 1 auto; min-height: 0; max-width: 100%; align-self: flex-start; overflow: auto; }
+.empty { padding: 36px 30px; color: var(--ink2); text-align: center; }
+.empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+
+/* controls */
+.btn { border: 1px solid var(--border); background: var(--surface); padding: 7px 14px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+.btn.danger { color: var(--crit); }
+.btn kbd { font: inherit; font-size: 11px; opacity: .75; margin-left: 6px; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+.icon { border: 0; background: none; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; color: var(--ink2); }
+.icon:hover { background: var(--hover); color: var(--ink); }
+input[type=text], input[type=number], input[type=date], input[type=search], select { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; min-width: 0; }
+textarea { font: inherit; color: inherit; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; resize: vertical; min-height: 62px; }
+textarea:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible, .game:focus-visible, .note:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+input[type=number]::-webkit-inner-spin-button { display: none; }
+select:disabled, input:disabled { opacity: .5; }
+.search { width: 190px; }
+.seg { display: inline-flex; background: var(--cell0); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; color: var(--ink2); white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.seg.off { opacity: .45; pointer-events: none; }
+.tog { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.tog input { position: absolute; opacity: 0; pointer-events: none; }
+.sw { flex: none; display: inline-block; width: 34px; height: 20px; border-radius: 10px; background: var(--ink3); position: relative; transition: background .12s; vertical-align: middle; }
+.sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .12s; }
+.tog input:checked + .sw, .sw.on { background: var(--accent); }
+.tog input:checked + .sw::after, .sw.on::after { left: 16px; }
+.tog input:focus-visible + .sw { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* games */
+.kpis { flex: none; display: flex; gap: 12px; padding: 0 28px 14px; flex-wrap: wrap; }
+.kpi { flex: 1 1 120px; max-width: 200px; padding: 12px 16px; }
+.kpi small { display: block; color: var(--ink2); font-size: 12px; }
+.kpi b { display: block; font-size: 26px; font-weight: 600; line-height: 1.2; }
+.kpi span { color: var(--ink2); font-size: 12px; }
+#gList { display: flex; flex-direction: column; gap: 8px; container-type: inline-size; }
+.game { display: grid; grid-template-columns: 78px 118px minmax(0, 1.5fr) minmax(0, 1fr) 74px 62px; grid-template-areas: "res when who vs diff score"; align-items: center; gap: 6px 14px; padding: 11px 16px; cursor: pointer; }
+.game > .res { grid-area: res; } .game > .when { grid-area: when; } .game > .who { grid-area: who; } .game > .vs { grid-area: vs; } .game > .fig { grid-area: diff; } .game > .fig + .fig { grid-area: score; }
+@container (max-width: 820px) {
+  .game { grid-template-columns: 96px minmax(0, 1fr) 70px 56px; grid-template-areas: "res who diff score" "when vs diff score"; }
+  .game > .when { font-size: 12px; }
+}
+.game:hover { border-color: var(--ink3); }
+.game.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.res { justify-self: start; padding: 3px 9px; border-radius: 20px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.res.win { background: var(--good-bg); } .res.win i { color: var(--good); }
+.res.loss { background: var(--crit-bg); } .res.loss i { color: var(--crit); }
+.res i { font-style: normal; margin-right: 4px; }
+.when { color: var(--ink2); font-size: 13px; }
+.when small { display: block; font-size: 12px; color: var(--ink3); margin-top: 1px; }
+.gnote { flex-basis: 100%; min-width: 0; color: var(--ink2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.adj { margin-top: 14px; }
+details.adj summary { cursor: pointer; color: var(--ink2); font-size: 13px; padding: 2px 0; }
+details.adj summary:hover { color: var(--ink); }
+details.adj .row2 { margin-top: 8px; }
+.who { display: flex; flex-wrap: wrap; gap: 5px 6px; min-width: 0; }
+.chip { background: var(--cell0); border-radius: 6px; padding: 3px 8px; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip b { font-weight: 600; } .chip i { font-style: normal; color: var(--ink2); } .chip u { text-decoration: none; color: var(--ink2); }
+.chip u::before { content: '· '; } .chip i::before { content: '· '; }
+.vs { color: var(--ink2); font-size: 13px; min-width: 0; }
+.fig { text-align: right; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fig small { display: block; font-size: 11px; font-weight: 400; color: var(--ink2); }
+.fig .man { color: var(--accent); }
+#t-games.ed-open .page { margin-right: 452px; }
+#gEd { position: absolute; top: 0; right: 0; bottom: 0; width: 452px; max-width: 100%; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0,0,0,.08); z-index: 5; }
+#gEd[hidden] { display: none; }
+@media (max-width: 1240px) { #t-games.ed-open .page { margin-right: 0; } }
+#gEd > header { flex: none; display: flex; align-items: center; padding: 16px 20px 10px; }
+#gEd > header h2 { margin: 0; font-size: 17px; flex: 1; }
+.edb { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 16px; }
+.edb h3 { margin: 18px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink2); }
+.f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.f > span { font-size: 12px; color: var(--ink2); }
+.inl { display: flex; gap: 6px; align-items: center; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.prow { display: grid; grid-template-columns: 78px minmax(0, 1.35fr) minmax(0, 1fr) 26px; gap: 5px; margin-bottom: 6px; font-size: 13px; }
+.prow select, .prow input { padding: 6px 7px; }
+.arow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.seg.lv button { padding: 5px 8px; min-width: 26px; }
+.linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 2px 0; }
+.calcbox { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-top: 18px; padding: 14px 16px; background: var(--cell0); border-radius: 10px; }
+.calcbox small { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 2px; }
+.calcbox b { font-size: 26px; font-weight: 600; line-height: 1.25; }
+.calcbox input { width: 100%; font-size: 20px; font-weight: 600; padding: 3px 8px; }
+.calcbox input::placeholder { color: var(--ink); opacity: 1; }
+.calcbox .hint { display: block; font-size: 11.5px; color: var(--ink2); margin-top: 3px; }
+.note-warn { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--crit-bg); font-size: 13px; }
+#gEd > footer { flex: none; display: flex; justify-content: space-between; padding: 12px 20px; border-top: 1px solid var(--line); }
+
+/* list tables */
+table.list { border-collapse: separate; border-spacing: 0; }
+table.list th { position: sticky; top: 0; z-index: 1; background: var(--surface); text-align: left; font-size: 12px; font-weight: 600; color: var(--ink2); padding: 11px 14px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.list th[data-s] { cursor: pointer; }
+table.list th[data-s]:hover { color: var(--ink); }
+table.list th .ar { display: inline-block; width: 12px; color: var(--accent); }
+table.list td { padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.list tbody tr:last-child td { border-bottom: 0; }
+table.list tbody tr:hover td { background: var(--hover); }
+table.list .n { text-align: right; font-variant-numeric: tabular-nums; }
+table.list td.n { font-weight: 600; font-size: 15px; }
+table.list td.nm { min-width: 230px; white-space: nowrap; }
+table.list td small { color: var(--ink2); font-size: 13px; }
+table.list tr.unplayed td { color: var(--ink3); font-weight: 400; }
+table.list tr.unplayed td.nm { color: var(--ink2); }
+.rate { display: flex; align-items: center; gap: 8px; min-width: 120px; font-variant-numeric: tabular-nums; }
+.meter { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--fill); border-radius: 4px; }
+.rate span { width: 38px; text-align: right; }
+.lvls { display: flex; gap: 3px; }
+.lvls span { width: 26px; height: 24px; line-height: 22px; text-align: center; border-radius: 5px; font-size: 12.5px; font-variant-numeric: tabular-nums; border: 1px solid transparent; color: var(--ink3); }
+.lvls span.played { border-color: var(--ink2); color: var(--ink); }
+.lvls span.won { background: var(--h6); border-color: var(--h6); color: var(--ht-c); font-weight: 600; }
+.note { min-width: 240px; max-width: 460px; white-space: pre-wrap; cursor: text; border-radius: 5px; }
+.note:empty::before { content: 'Add a note…'; color: var(--ink3); opacity: 0; }
+tr:hover .note:empty::before, .note:empty:focus::before { opacity: 1; }
+.keyline { display: flex; align-items: center; gap: 14px; color: var(--ink2); font-size: 12.5px; }
+.keyline .lvls span { width: 20px; height: 18px; line-height: 16px; }
+
+/* heat maps */
+table.heat { border-collapse: separate; border-spacing: 2px; padding: 8px 10px 10px 6px; }
+table.heat td { min-width: 36px; height: 28px; padding: 0 4px; text-align: center; border-radius: 4px; background: var(--cell0); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.heat td.x { background: none; }
+table.heat td.h0 { color: var(--ink2); }
+table.heat thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); vertical-align: bottom; padding: 8px 0 6px; font-weight: 500; }
+table.heat th.rh { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; white-space: nowrap; padding: 0 14px 0 8px; font-weight: 500; font-size: 13px; }
+table.heat thead th.corner { left: 0; z-index: 3; }
+table.heat .vt { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; max-height: 230px; overflow: hidden; text-overflow: ellipsis; margin: 0 auto; font-size: 12.5px; }
+table.heat th.hl { color: var(--accent); font-weight: 700; }
+table.heat tr.grp th { text-align: left; padding: 12px 0 3px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); background: var(--surface); }
+table.heat tr.grp th span { position: sticky; left: 8px; }
+.h1 { background: var(--h1) !important; color: var(--ht-a); } .h2 { background: var(--h2) !important; color: var(--ht-a); } .h3 { background: var(--h3) !important; color: var(--ht-a); }
+.h4 { background: var(--h4) !important; color: var(--ht-b); }
+.h5 { background: var(--h5) !important; color: var(--ht-c); } .h6 { background: var(--h6) !important; color: var(--ht-c); } .h7 { background: var(--h7) !important; color: var(--ht-c); }
+.cbar { flex: none; display: flex; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 8px; }
+.csub { flex: none; margin: 0 0 10px; color: var(--ink2); }
+.legend { display: inline-flex; align-items: center; gap: 2px; color: var(--ink2); font-size: 12px; }
+.legend i { width: 16px; height: 12px; border-radius: 2px; }
+.legend span { margin: 0 5px; }
+#tip { position: fixed; z-index: 30; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 22px rgba(0,0,0,.18); padding: 10px 12px; font-size: 13px; max-width: 320px; }
+#tip .t { font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
+#tip .t span { font-weight: 400; color: var(--ink2); }
+#tip table { border-collapse: collapse; }
+#tip td { padding: 1px 0; color: var(--ink2); }
+#tip td + td { padding-left: 18px; text-align: right; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* randomizer */
+.rctl { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 16px; }
+.rctl .btn { margin-left: auto; }
+.draw { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.draw .card { padding: 14px 18px; }
+.draw small { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+.draw b { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.dlv { padding: 14px 18px; }
+.dlv h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.dlv div { display: flex; gap: 8px; flex-wrap: wrap; }
+.dlv span { min-width: 74px; padding: 8px 12px; background: var(--cell0); border-radius: 8px; }
+.dlv small { display: block; font-size: 11.5px; color: var(--ink2); }
+.dlv b { font-size: 18px; font-weight: 600; }
+
+/* content tables */
+.cgrid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.cgrid .card { padding: 6px 4px 8px; }
+.cgrid h3 { margin: 10px 14px 6px; font-size: 14px; }
+table.grid { border-collapse: separate; border-spacing: 0; }
+table.grid th, table.grid td { padding: 5px 10px; height: 31px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+table.grid thead th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink2); }
+table.grid tbody tr:last-child > * { border-bottom: 0; }
+table.grid th.rh { min-width: 40px; text-align: right; font-weight: 400; font-size: 12px; color: var(--ink3); }
+table.grid th.rh .del { visibility: hidden; border: 0; background: var(--crit); color: #fff; border-radius: 4px; font-size: 10px; line-height: 14px; width: 16px; height: 16px; padding: 0; margin-left: 5px; cursor: pointer; vertical-align: middle; }
+table.grid tr:hover th.rh .del { visibility: visible; }
+table.grid td.ed { cursor: text; border-radius: 5px; }
+table.grid td.ed:hover { background: var(--hover); }
+table.grid td.yn { cursor: pointer; text-align: center; }
+table.grid td.editing { padding: 0 2px; }
+table.grid td.editing input, table.grid td.editing select { width: 100%; min-width: 60px; height: 27px; padding: 2px 7px; }
+table.grid td.bad { animation: badcell .9s; }
+@keyframes badcell { 0%, 60% { background: var(--crit-bg); } }
+table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.grid td.ctr { text-align: center; }
+table.grid td.calc { text-align: center; color: var(--ink2); }
+table.grid td.calc .ok { color: var(--good); font-weight: 700; }
+table.grid td.name { min-width: 150px; }
+table.grid tr.blankrow td[data-hint]:empty::before { content: attr(data-hint); color: var(--ink3); font-style: italic; }
+
+/* settings + help */
+.doc code { font: 13px Consolas, monospace; background: var(--cell0); padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+.doc { max-width: 860px; line-height: 1.55; padding: 4px 26px 20px; }
+.doc h2 { font-size: 17px; margin: 26px 0 8px; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* overview */
+table.list td.dt, table.list th.dt { white-space: nowrap; color: var(--ink2); }
+.ovk { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.ov { columns: 380px; column-gap: 14px; }
+.ovc { padding: 14px 18px 16px; break-inside: avoid; margin-bottom: 14px; }
+.ovc h2 { margin: 0 0 10px; font-size: 15px; font-weight: 650; }
+.ovc h3 { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.ovc h3 small { font-weight: 400; margin-left: 4px; }
+.ovc h3:first-of-type { margin-top: 0; }
+table.prog { border-collapse: collapse; width: 100%; }
+table.prog th { text-align: left; font-weight: 400; padding: 5px 12px 5px 0; white-space: nowrap; }
+table.prog td { padding: 5px 0; }
+table.prog td:nth-child(2) { width: 46%; }
+table.prog td.n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+table.prog td.n small { font-weight: 400; color: var(--ink2); }
+table.prog .rate span { width: 40px; }
+table.prog tr.zero th, table.prog tr.zero td { color: var(--ink3); }
+table.prog.ladder td:nth-child(2) { width: auto; }
+table.prog.ladder .lvls { justify-content: flex-end; }
+table.prog.ladder th { white-space: normal; }
+table.prog.ladder .lvls span { width: 22px; height: 22px; line-height: 20px; }
+.ovc .keyline { margin: -4px 0 8px; }
+.todo { margin-top: 10px; }
+.todo summary { cursor: pointer; color: var(--ink2); }
+.todo .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+table.list.mini { width: 100%; }
+table.list.mini th { position: static; padding: 6px 10px 6px 0; }
+table.list.mini td { padding: 6px 10px 6px 0; }
+table.list.mini td.n { font-size: 14px; }
+table.list.mini td:last-child, table.list.mini th:last-child { padding-right: 0; }
+table.list.mini tbody tr:hover td { background: none; }
+.doc p, .doc li { color: var(--ink); }
+.doc table { border-collapse: collapse; margin: 8px 0; }
+.doc td, .doc th { border-bottom: 1px solid var(--line); padding: 6px 14px 6px 0; vertical-align: top; text-align: left; }
+.doc th { font-weight: 600; white-space: nowrap; }
+
+#toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2a2a2a; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 40; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+#toast button { margin-left: 16px; background: none; border: 0; color: #f2a600; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2e4239"/><path d="M32 10c10 8 16 16 16 25a16 16 0 0 1-32 0c0-9 6-17 16-25z" fill="#f2a600"/><circle cx="32" cy="37" r="7" fill="#2e4239"/></svg><div>Spirit Island<small>Tracker</small></div></div>
+  <nav id="nav"></nav>
+  <div id="status"><i></i><span></span></div>
+</aside>
+<div id="col">
+  <div id="warn" hidden></div>
+  <main id="main"></main>
+</div>
+<div id="tip" hidden></div>
+<div id="toast" hidden></div>
+<script>
+'use strict';
+const NAV = [
+  ['', [['games', 'Games'], ['randomizer', 'Randomizer']]],
+  ['Statistics', [['overview', 'Overview'], ['spirits', 'Spirits'], ['adversaries', 'Adversaries'], ['scenarios', 'Scenarios'], ['players', 'Players'], ['combos', 'Combinations']]],
+  ['Setup', [['content', 'Content'], ['instructions', 'Help']]],
+];
+const TABS = NAV.flatMap(g => g[1]);
+let S, ST, RND, DATA_PATH = '', EMBEDDED = false, active = null;
+const built = {}, views = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lcx = s => String(s || '').toLowerCase();
+const fmt = v => v == null ? '' : String(Math.round(v * 1e9) / 1e9);
+const pct = v => Math.round(v * 100) + '%';
+const findCI = (list, name) => { if (!name) return null; const k = lcx(name); return list.find(x => lcx(x.name) === k) || null; };
+function page(el, title, sub, tools, fit) {
+  el.innerHTML = `<div class="page"><header class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="tools">${tools || ''}</div></header><div class="pb${fit ? ' fit' : ''}"></div></div>`;
+  return el.querySelector('.pb');
+}
+const segHtml = (opts, val, attrs = '') => `<div class="seg" ${attrs}>${opts.map(o => `<button type="button" data-v="${esc(o)}"${String(o) === String(val) ? ' class="on"' : ''}>${esc(o)}</button>`).join('')}</div>`;
+const togHtml = (label, attrs = '') => `<label class="tog"><input type="checkbox" ${attrs}><span class="sw"></span><span>${label}</span></label>`;
+
+// ───────── server ─────────
+let REV = null;          // names the data this window last saw; the program refuses a save made from an older picture
+let reloading = false;
+async function api(path, body) {
+  let r;
+  try {
+    const headers = { 'Content-Type': 'application/json', 'X-SIT': '1' };
+    if (path === '/api/save' && REV) headers['X-SIT-Rev'] = REV;
+    r = await fetch(path, body === undefined ? {} : { method: 'POST', headers, body: JSON.stringify(body) });
+  } catch (e) {
+    throw new Error('The tracker program is not running. Close this window and start Spirit Island Tracker again.');
+  }
+  const j = await r.json().catch(() => ({ error: r.statusText }));
+  if (path !== '/api/status' && j && j.rev) REV = j.rev;
+  if (r.status === 409 && j.stale) { outOfDate(); throw new Error(j.error); }
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+// another window changed the data: take its picture instead of writing this older one over it
+function outOfDate() {
+  if (reloading) return;
+  reloading = true;
+  setStatus('Changed in another window: refreshing…', 'busy');
+  setTimeout(() => location.reload(), 700);
+}
+function setStatus(t, mode) { const s = $('status'); s.lastChild.textContent = t; s.className = mode || ''; }
+let dirty = false, pumpP = Promise.resolve();
+let epoch = 0;          // bumped whenever the data or the statistics change
+const drawn = {};       // epoch each page was last drawn at; a page is only redrawn when it is stale
+function changed() { epoch++; dirty = true; setStatus('Saving…', 'busy'); pumpP = pumpP.then(pumpOnce); return pumpP; }
+let saving = false, unsaved = false, checkT = 0;
+const showSaved = note => { if (note) setStatus('Saved, but ' + note, 'err'); else setStatus('All changes saved'); };
+async function pumpOnce() {
+  if (!dirty) return;
+  dirty = false;
+  saving = true;
+  try {
+    const j = await api('/api/save', S);
+    unsaved = false;
+    if (dirty) return;   // changed again meanwhile: these numbers belong to an older picture, the next round brings the right ones
+    ST = j.stats;
+    epoch++;
+    showSaved(j.note);
+    afterStats();
+    clearTimeout(checkT);
+    checkT = setTimeout(checkStatus, 2500);   // by then the program file has been rewritten, or could not be
+  } catch (e) {
+    unsaved = true;
+    if (!reloading) setStatus('NOT SAVED: ' + e.message, 'err');
+  } finally {
+    saving = false;
+  }
+}
+// asked a moment after saving and whenever the window comes back to the front
+async function checkStatus() {
+  if (dirty || saving || unsaved || reloading || !REV) return;
+  const before = REV;
+  let j;
+  try { j = await api('/api/status'); } catch (e) { return; }
+  if (dirty || saving || unsaved || reloading || REV !== before) return;
+  if (j.rev !== REV) return outOfDate();
+  showSaved(j.note);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkStatus(); });
+window.addEventListener('focus', checkStatus);
+// a redraw in the middle of a click would take the clicked thing away before the click lands
+let ptrDown = false, redrawWaiting = false;
+const ptrUp = () => { ptrDown = false; if (redrawWaiting) { redrawWaiting = false; setTimeout(afterStats, 0); } };
+document.addEventListener('pointerdown', () => { ptrDown = true; }, true);
+document.addEventListener('pointerup', ptrUp, true);
+document.addEventListener('pointercancel', ptrUp, true);
+window.addEventListener('blur', ptrUp);
+function afterStats() {
+  const v = views[active];
+  if (!v) return;
+  if (ptrDown) { redrawWaiting = true; return; }
+  if (v.stats) v.stats();
+  else if (v.update && !(document.activeElement && document.activeElement.closest('.note'))) v.update();   // not while a note is being typed
+  else return;
+  drawn[active] = epoch;
+}
+
+// ───────── undo toast ─────────
+let toastTimer = 0;
+function toast(text, undo) {
+  const t = $('toast');
+  t.innerHTML = `<span>${esc(text)}</span><button>Undo</button>`;
+  t.hidden = false;
+  t.querySelector('button').onclick = () => { t.hidden = true; undo(); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 10000);
+}
+
+// ───────── dates ─────────
+const pad2 = n => String(n).padStart(2, '0');
+function today() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function niceDate(s) {
+  const k = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!k) return s || '';
+  return new Date(+k[1], +k[2] - 1, +k[3]).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+// ───────── Games ─────────
+const blankGame = () => ({ date: '', players: Array.from({ length: 6 }, () => ({ name: '', spirit: '', aspect: '' })), thematic: false, adv1: '', lvl1: null, adv2: '', lvl2: null, scenario: '', diffMod: null, win: false, used: null, left: null, dahan: null, blight: null, scoreMod: null, scoreManual: null, ending: '', notes: '' });
+const ENDINGS = { true: ['Terror Level I', 'Terror Level II', 'Terror Level III', 'Fear victory', 'Scenario or other'], false: ['Blight', 'Spirit destroyed', 'Time ran out', 'Adversary or scenario'] };
+const ENDING_HINT = { 'Terror Level I': 'no invaders left on the island', 'Terror Level II': 'no towns or cities left', 'Terror Level III': 'no cities left', 'Fear victory': 'the fear deck ran out',
+  'Blight': 'the blight card ran out', 'Spirit destroyed': 'a spirit had no presence left', 'Time ran out': 'the invader deck was empty', 'Adversary or scenario': 'a special loss condition' };
+const isBlankGame = g => !g.players.some(p => p.name || p.spirit || p.aspect) && !g.thematic && !g.adv1 && g.lvl1 == null && !g.adv2 && g.lvl2 == null && !g.scenario &&
+  g.diffMod == null && !g.win && g.used == null && g.left == null && g.dahan == null && g.blight == null && g.scoreMod == null && g.scoreManual == null && !g.ending && !g.notes;
+function selHtml(k, opts, val, ph, disabled) {
+  const o = !val || opts.includes(val) ? opts : opts.concat(val);
+  return `<select data-k="${k}"${disabled ? ' disabled' : ''}><option value="">${esc(ph)}</option>${o.map(x => `<option value="${esc(x)}"${x === val ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+}
+const numHtml = (k, v) => `<input type="number" step="any" data-k="${k}" value="${v ?? ''}">`;
+views.games = {
+  sel: -1, q: '', adv2Open: false, adjOpen: false,
+  build(el) {
+    this.el = el;
+    el.innerHTML = `<div class="page"><header class="ph"><div><h1>Games</h1></div>
+<div class="tools"><input type="search" class="search" placeholder="Search games…"><button class="btn primary" id="gNew">＋ New game</button></div></header>
+<div class="kpis" id="gK"></div><div class="pb" id="gList"></div></div><aside id="gEd" hidden></aside><datalist id="dlNames"></datalist>`;
+    this.list = $('gList'); this.ed = $('gEd');
+    el.querySelector('.search').addEventListener('input', e => { this.q = lcx(e.target.value.trim()); this.renderList(); });
+    $('gNew').addEventListener('click', () => this.add());
+    this.list.addEventListener('click', e => {
+      if (e.target.closest('[data-act=new]')) return this.add();
+      const row = e.target.closest('.game');
+      if (row) this.open(+row.dataset.i);
+    });
+    this.list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('game')) this.open(+e.target.dataset.i); });
+    this.ed.addEventListener('input', e => {
+      const t = e.target, k = t.dataset.k;
+      if (!k || t.tagName === 'SELECT' || t.type === 'date' || t.type === 'checkbox') return;
+      if (t.type === 'number') { if (!t.validity.badInput) this.put(k, t.value.trim() === '' ? null : Number(t.value)); }
+      else this.put(k, t.value);
+      if (k.endsWith('.name')) this.growPlayers();
+    });
+    this.ed.addEventListener('change', e => {
+      const t = e.target, k = t.dataset.k;
+      if (!k) return;
+      if (t.tagName === 'SELECT') {
+        const g = S.games[this.sel];
+        this.put(k, t.value, true);
+        const m = /^p(\d)\.spirit$/.exec(k);
+        if (m) { // an Aspect only makes sense with its own Spirit
+          const p = g.players[+m[1]], a = ST.lists.aspects.find(a => a.name === p.aspect);
+          if (p.aspect && (!a || lcx(a.spirit) !== lcx(p.spirit))) p.aspect = '';
+        }
+        if (/^adv\d$/.test(k) && !t.value) g['lvl' + k[3]] = null;
+        this.renderEd();
+      } else if (t.type === 'date') this.put(k, t.value);
+      else if (t.type === 'checkbox') this.put(k, t.checked);
+    });
+    this.ed.addEventListener('click', e => {
+      const g = S.games[this.sel];
+      const sb = e.target.closest('.seg[data-k] button');
+      if (sb) {
+        const k = sb.parentNode.dataset.k;
+        this.put(k, k === 'win' ? sb.dataset.v === 'Win' : Number(sb.dataset.v), true);
+        if (k === 'win' && g.ending && !ENDINGS[g.win].includes(g.ending)) g.ending = '';   // a way of winning is not a way of losing
+        this.renderList();
+        this.renderEd();
+        return;
+      }
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      const act = a.dataset.act;
+      if (act === 'close') this.close();
+      else if (act === 'today') { this.put('date', today(), true); this.renderEd(); }
+      else if (act === 'adv2') { this.adv2Open = true; this.renderEd(); }
+      else if (act === 'rm') { const [gone] = g.players.splice(+a.dataset.p, 1); gone.name = gone.spirit = gone.aspect = ''; g.players.push(gone); changed(); this.renderList(); this.renderEd(); }
+      else if (act === 'delete') this.remove();
+    });
+    this.update();
+  },
+  // coming back to the page: the lists in an open editor may have changed in Content
+  update() { this.stats(); if (this.sel >= 0) this.renderEd(); },
+  stats() { this.renderList(); this.renderKpis(); this.syncCalc(); },
+  // statistics over the games that count (at least one Spirit)
+  renderKpis() {
+    let n = 0, w = 0, best = null, hard = null;
+    S.games.forEach((g, i) => {
+      const c = ST.games[i];
+      if (!c || !c.players) return;
+      n++;
+      if (c.score != null && (best == null || c.score > best)) best = c.score;
+      if (g.win) { w++; if (c.difficulty != null && (hard == null || c.difficulty > hard)) hard = c.difficulty; }
+    });
+    const tile = (label, value, sub) => `<div class="card kpi"><small>${label}</small><b>${value}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+    $('gK').innerHTML = n ? tile('Games played', n) + tile('Wins', w, pct(w / n) + ' win rate') + tile('Best score', best == null ? '–' : fmt(best)) + tile('Hardest win', hard == null ? '–' : fmt(hard), hard == null ? '' : 'difficulty') : '';
+  },
+  rowHtml(g, i) {
+    const c = ST.games[i] || {};
+    const who = g.players.filter(p => p.spirit || p.name).map(p =>
+      `<span class="chip"><b>${esc(p.spirit || 'No spirit')}</b>${p.aspect ? `<i>${esc(p.aspect)}</i>` : ''}${p.name ? `<u>${esc(p.name)}</u>` : ''}</span>`).join('');
+    const vs = [g.adv1 && `${g.adv1} · level ${g.lvl1 ?? 0}`, g.adv2 && `${g.adv2} · level ${g.lvl2 ?? 0}`, g.scenario, g.thematic && 'Thematic map'].filter(Boolean);
+    const score = g.scoreManual ?? c.score;
+    return `<div class="card game${i === this.sel ? ' on' : ''}" data-i="${i}" tabindex="0">
+<span class="res ${g.win ? 'win' : 'loss'}"><i>${g.win ? '✓' : '✕'}</i>${g.win ? 'Win' : 'Loss'}</span>
+<span class="when">${g.date ? esc(niceDate(g.date)) : 'No date'}${g.ending ? `<small>${esc(g.ending)}</small>` : ''}</span>
+<span class="who">${who || '<span class="muted">No spirits yet</span>'}${g.notes ? `<span class="gnote" title="${esc(g.notes)}">${esc(g.notes)}</span>` : ''}</span>
+<span class="vs">${vs.length ? vs.map(esc).join('<br>') : '<span class="muted">No adversary</span>'}</span>
+<span class="fig"><small>Difficulty</small>${c.difficulty == null ? '–' : fmt(c.difficulty)}</span>
+<span class="fig"><small>Score</small><span${g.scoreManual != null ? ' class="man" title="Typed in by hand"' : ''}>${score == null ? '–' : fmt(score)}</span></span></div>`;
+  },
+  renderList() {
+    if (!S.games.length) {
+      this.list.innerHTML = '<div class="card empty"><b>No games yet</b>Record a game and the statistics fill in by themselves.<br><br><button class="btn primary" data-act="new">＋ Record your first game</button></div>';
+      return;
+    }
+    let order = S.games.map((g, i) => i).sort((a, b) => (S.games[b].date || '').localeCompare(S.games[a].date || '') || b - a);
+    if (this.q) order = order.filter(i => { const g = S.games[i]; return lcx([g.date, niceDate(g.date), g.adv1, g.adv2, g.scenario, g.ending, g.notes, g.win ? 'win' : 'loss', ...g.players.flatMap(p => [p.name, p.spirit, p.aspect])].join(' ')).includes(this.q); });
+    this.list.innerHTML = order.map(i => this.rowHtml(S.games[i], i)).join('') || '<div class="empty">No game matches the search.</div>';
+    const names = [...new Set(S.games.flatMap(g => g.players.map(p => p.name)).filter(Boolean))].sort();
+    $('dlNames').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+  },
+  put(k, v, quiet) {
+    const g = S.games[this.sel];
+    const m = /^p(\d)\.(\w+)$/.exec(k);
+    if (m) g.players[+m[1]][m[2]] = v; else g[k] = v;
+    changed();
+    if (!quiet) this.renderList();
+  },
+  add() {
+    this.close();
+    const g = blankGame();
+    g.date = today();
+    S.games.push(g);
+    ST.games.push({ players: 0, difficulty: null, score: null });
+    changed();
+    this.open(S.games.length - 1);
+    const f = this.ed.querySelector('[data-k="p0.spirit"]');
+    if (f) f.focus();
+  },
+  open(i) {
+    if (i === this.sel) return;
+    const prev = this.sel;
+    if (this.close() && prev < i) i--;   // the previous one was empty and went away
+    this.sel = i;
+    this.adv2Open = this.adjOpen = false;
+    this.el.classList.add('ed-open');
+    this.ed.hidden = false;
+    this.renderEd();
+    this.renderList();
+    const row = this.list.querySelector('.game.on');
+    if (row) row.scrollIntoView({ block: 'nearest' });
+  },
+  // returns true when the game that was open had nothing in it and was dropped
+  close() {
+    if (this.sel < 0) return false;
+    const i = this.sel, g = S.games[i];
+    this.sel = -1;
+    this.ed.hidden = true;
+    this.el.classList.remove('ed-open');
+    let dropped = false;
+    if (g && isBlankGame(g)) { S.games.splice(i, 1); ST.games.splice(i, 1); changed(); dropped = true; }
+    this.renderList();
+    return dropped;
+  },
+  remove() {
+    const i = this.sel, [gone] = S.games.splice(i, 1);
+    ST.games.splice(i, 1);
+    this.sel = -1;
+    this.ed.hidden = true;
+    this.el.classList.remove('ed-open');
+    changed();
+    this.renderList();
+    toast('Game deleted.', () => {
+      const at = Math.min(i, S.games.length);
+      S.games.splice(at, 0, gone);
+      ST.games.splice(Math.min(at, ST.games.length), 0, { players: 0, difficulty: null, score: null });
+      if (this.sel >= at) this.sel++;   // the game open in the editor moved down one place
+      changed();
+      this.renderList();
+    });
+  },
+  nRows(g) { let last = -1; g.players.forEach((p, i) => { if (p.name || p.spirit || p.aspect) last = i; }); return Math.min(6, Math.max(1, last + 2)); },
+  playerHtml(g, p) {
+    const pl = g.players[p], sp = lcx(pl.spirit);
+    const asp = ST.lists.aspects.filter(a => lcx(a.spirit) === sp).map(a => a.name);
+    const none = !asp.length && !pl.aspect;
+    return `<div class="prow"><input type="text" data-k="p${p}.name" list="dlNames" placeholder="Player" value="${esc(pl.name)}">` +
+      selHtml(`p${p}.spirit`, ST.lists.spirits, pl.spirit, 'Spirit…') + selHtml(`p${p}.aspect`, asp, pl.aspect, none ? 'No aspects' : 'No aspect', none) +
+      `<button type="button" class="icon" data-act="rm" data-p="${p}" title="Remove this player">✕</button></div>`;
+  },
+  growPlayers() {
+    const g = S.games[this.sel], box = $('edP');
+    for (let n = box.children.length; n < this.nRows(g); n++) box.insertAdjacentHTML('beforeend', this.playerHtml(g, n));
+  },
+  advHtml(g, n) {
+    const a = g['adv' + n], l = g['lvl' + n];
+    return `<div class="arow">${selHtml('adv' + n, ST.lists.adversaries, a, n === 1 ? 'No adversary' : 'No second adversary')}` +
+      `<div class="seg lv${a ? '' : ' off'}" data-k="lvl${n}" title="Adversary level">${[0, 1, 2, 3, 4, 5, 6].map(v => `<button type="button" data-v="${v}"${a && (l ?? 0) === v ? ' class="on"' : ''}>${v}</button>`).join('')}</div></div>`;
+  },
+  renderEd() {
+    const g = S.games[this.sel];
+    if (!g) return;
+    const keep = document.activeElement && this.ed.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    const body = this.ed.querySelector('.edb'), top = body ? body.scrollTop : 0;
+    let players = '';
+    for (let p = 0; p < this.nRows(g); p++) players += this.playerHtml(g, p);
+    const two = g.adv2 || this.adv2Open;
+    this.ed.innerHTML = `<header><h2>Game details</h2><button type="button" class="icon" data-act="close" title="Close (Esc)">✕</button></header>
+<div class="edb">
+<div class="row2">
+  <label class="f"><span>Date</span><div class="inl"><input type="date" data-k="date" value="${esc(g.date)}" style="flex:1"><button type="button" class="btn sm" data-act="today">Today</button></div></label>
+  <div class="f"><span>Result</span>${segHtml(['Win', 'Loss'], g.win ? 'Win' : 'Loss', 'data-k="win"')}</div>
+</div>
+<h3>Spirits</h3><div id="edP">${players}</div>
+<h3>Adversary and level</h3>${this.advHtml(g, 1)}${two ? this.advHtml(g, 2) : '<button type="button" class="linkbtn" data-act="adv2">＋ Add a second adversary</button>'}
+<h3>Scenario and map</h3>
+<div class="row2"><label class="f"><span>Scenario</span>${selHtml('scenario', ST.lists.scenarios, g.scenario, 'No scenario')}</label>
+<div class="f"><span>Map</span><div style="padding-top:6px">${togHtml('Thematic (+1 difficulty)', `data-k="thematic"${g.thematic ? ' checked' : ''}`)}</div></div></div>
+<h3>End of the game</h3>
+<div class="row3"><label class="f"><span>Invader cards ${g.win ? 'left' : 'used'}</span>${numHtml(g.win ? 'left' : 'used', g.win ? g.left : g.used)}</label>
+<label class="f"><span>Dahan on the island</span>${numHtml('dahan', g.dahan)}</label>
+<label class="f"><span>Blight on the island</span>${numHtml('blight', g.blight)}</label></div>
+<label class="f" style="margin-top:10px"><span>How it ended${ENDING_HINT[g.ending] ? ': ' + ENDING_HINT[g.ending] : ''}</span>${selHtml('ending', ENDINGS[!!g.win], g.ending, 'Not recorded')}</label>
+<label class="f" style="margin-top:10px"><span>Notes</span><textarea data-k="notes" rows="3" placeholder="Anything worth remembering about this game…">${esc(g.notes)}</textarea></label>
+<details class="adj"${g.diffMod != null || g.scoreMod != null || this.adjOpen ? ' open' : ''}><summary>Adjustments</summary>
+<div class="row2"><label class="f"><span>Difficulty modifier</span>${numHtml('diffMod', g.diffMod)}</label>
+<label class="f"><span>Score modifier</span>${numHtml('scoreMod', g.scoreMod)}</label></div></details>
+<div class="calcbox"><div><small>Difficulty</small><b id="edDiff"></b></div>
+<div><small>Score</small><input type="number" step="any" data-k="scoreManual" id="edScore" value="${g.scoreManual ?? ''}"><span class="hint" id="edHint"></span></div></div>
+<div class="note-warn" id="edWarn" hidden>Pick at least one spirit. Until then this game is not counted anywhere.</div>
+</div>
+<footer><button type="button" class="btn danger" data-act="delete">Delete game</button><button type="button" class="btn primary" data-act="close">Done</button></footer>`;
+    this.ed.querySelector('.edb').scrollTop = top;
+    this.ed.querySelector('details.adj').addEventListener('toggle', e => { this.adjOpen = e.target.open; });
+    this.syncCalc();
+    if (keep) { const f = this.ed.querySelector(`[data-k="${keep}"]`); if (f && f.focus) f.focus(); }
+  },
+  // the calculated figures in the open editor
+  syncCalc() {
+    const g = S.games[this.sel];
+    if (!g || this.ed.hidden || !$('edDiff')) return;
+    const c = ST.games[this.sel] || {};
+    $('edDiff').textContent = c.difficulty == null ? '–' : fmt(c.difficulty);
+    $('edScore').placeholder = c.score == null || g.scoreManual != null ? '–' : fmt(c.score);
+    $('edHint').textContent = g.scoreManual != null ? 'Typed in by hand. Clear it to calculate again.' : 'Calculated. Type a number to set it yourself.';
+    $('edWarn').hidden = !!c.players || isBlankGame(g);
+  },
+};
+
+// ───────── editable tables (Content) ─────────
+function makeGrid(host, cfg) {
+  const table = document.createElement('table');
+  table.className = 'grid';
+  table.innerHTML = `<thead>${cfg.head}</thead><tbody></tbody>`;
+  host.appendChild(table);
+  const tbody = table.tBodies[0];
+  const rows = cfg.rows;
+  let blank = cfg.blank(), cur = null;
+  const rowAt = i => i < rows().length ? rows()[i] : blank;
+  const show = (col, row) => { const v = col.get(row); return v == null ? '' : typeof v === 'number' ? fmt(v) : v; };
+  const cellHtml = (col, row, i) => col.type === 'calc' ? col.calc(row, i) : col.type === 'yn' ? `<span class="sw${col.get(row) ? ' on' : ''}"></span>` : esc(show(col, row));
+  const headHtml = i => `<span class="n">${i + 1}</span><button class="del" title="Delete this row" tabindex="-1">✕</button>`;
+  function rowHtml(row, i, isBlank) {
+    let h = `<tr data-i="${i}"${isBlank ? ' class="blankrow"' : ''}><th class="rh">${isBlank ? '＋' : headHtml(i)}</th>`;
+    cfg.cols.forEach((col, c) => { h += `<td data-c="${c}"${isBlank && c === 0 ? ' data-hint="Add…"' : ''} class="${col.type === 'calc' ? 'calc' : col.type === 'yn' ? 'yn' : 'ed'} ${col.cls || ''}">${isBlank && col.type !== 'text' && col.type !== 'num' && col.type !== 'sel' ? '' : cellHtml(col, row, i)}</td>`; });
+    return h + '</tr>';
+  }
+  function render() {
+    cur = null;
+    const r = rows();
+    let h = '';
+    for (let i = 0; i < r.length; i++) h += rowHtml(r[i], i, false);
+    tbody.innerHTML = h + rowHtml(blank, r.length, true);
+  }
+  function refreshRow(i, calcOnly) {
+    const tr = tbody.rows[i];
+    if (!tr || tr.classList.contains('blankrow')) return;
+    const row = rowAt(i);
+    cfg.cols.forEach((col, c) => {
+      if (calcOnly && col.type !== 'calc') return;
+      const td = tr.cells[c + 1];
+      if (cur && cur.td === td) return;
+      const h = cellHtml(col, row, i);
+      if (td.innerHTML !== h) td.innerHTML = h;
+    });
+  }
+  function refreshCalc() { for (let i = 0; i < rows().length; i++) refreshRow(i, true); }
+  function commit(td, col, row, i, v) {
+    const old = col.get(row);
+    if (v === old || (v == null && old == null)) return;
+    col.set(row, v);
+    if (col.renamed && i < rows().length) col.renamed(old, v, row);
+    if (i >= rows().length && !cfg.isBlank(row)) { // the blank row became a real one
+      rows().push(row);
+      blank = cfg.blank();
+      const tr = td.parentNode;
+      tr.classList.remove('blankrow');
+      tr.cells[0].innerHTML = headHtml(i);
+      tr.insertAdjacentHTML('afterend', rowHtml(blank, rows().length, true));
+      refreshRow(i);
+    }
+    cfg.onChange();
+  }
+  function apply() {
+    const { ed, col, row, i, td } = cur;
+    let v;
+    if (col.type === 'num') {
+      const t = ed.value.trim();
+      if (t === '') v = null;
+      else { v = Number(t); if (!isFinite(v)) { cur.bad = true; return; } }
+    } else v = col.type === 'text' ? ed.value.trim() : ed.value;
+    commit(td, col, row, i, v);
+  }
+  function finish(doCommit) {
+    if (!cur) return;
+    const c = cur;
+    if (doCommit) apply();
+    cur = null;
+    c.td.classList.remove('editing');
+    c.td.innerHTML = cellHtml(c.col, c.row, c.i);
+    refreshRow(c.i);
+    if (c.bad) { c.td.classList.add('bad'); setTimeout(() => c.td.classList.remove('bad'), 900); } // not a number: kept the old value
+  }
+  function neighbor(td, dir) {
+    let tr = td.parentNode, idx = td.cellIndex;
+    for (;;) {
+      idx += dir;
+      if (idx < 1) { tr = tr.previousElementSibling; if (!tr) return null; idx = tr.cells.length - 1; }
+      else if (idx >= tr.cells.length) { tr = tr.nextElementSibling; if (!tr) return null; idx = 1; }
+      if (tr.cells[idx].classList.contains('ed')) return tr.cells[idx];
+    }
+  }
+  function onKey(e) {
+    if (!cur) return;
+    const td = cur.td;
+    if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    else if (e.key === 'Tab') { e.preventDefault(); finish(true); const n = neighbor(td, e.shiftKey ? -1 : 1); if (n) startEdit(n); }
+    else if (e.key === 'Enter') { e.preventDefault(); finish(true); const tr = td.parentNode.nextElementSibling; if (tr) startEdit(tr.cells[td.cellIndex]); }
+  }
+  function startEdit(td, open) {
+    if (cur) finish(true);
+    const tr = td.parentNode, i = +tr.dataset.i, col = cfg.cols[+td.dataset.c], row = rowAt(i);
+    let ed;
+    if (col.type === 'sel') {
+      ed = document.createElement('select');
+      const sv = String(col.get(row) ?? '');
+      const opts = [''].concat(col.opts(row).map(String));
+      if (!opts.includes(sv)) opts.push(sv);
+      ed.innerHTML = opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+      ed.value = sv;
+    } else {
+      ed = document.createElement('input');
+      ed.type = 'text';
+      if (col.type === 'num') ed.inputMode = 'decimal';
+      ed.value = show(col, row);
+    }
+    td.textContent = '';
+    td.appendChild(ed);
+    td.classList.add('editing');
+    cur = { td, ed, i, col, row };
+    ed.focus();
+    if (ed.tagName === 'INPUT') ed.select();
+    ed.addEventListener('blur', () => { if (cur && cur.ed === ed) finish(true); });
+    ed.addEventListener('keydown', onKey);
+    if (ed.tagName === 'SELECT') {
+      ed.addEventListener('change', () => { if (cur && cur.ed === ed) { apply(); refreshRow(cur.i); } });
+      if (open) try { ed.showPicker(); } catch (e) { }
+    }
+  }
+  tbody.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const sw = e.target.closest('td.yn');
+    if (sw) { // a switch flips on the spot
+      e.preventDefault();
+      if (cur) finish(true);
+      const tr = sw.parentNode, i = +tr.dataset.i, col = cfg.cols[+sw.dataset.c], row = rowAt(i);
+      if (tr.classList.contains('blankrow')) return;
+      commit(sw, col, row, i, !col.get(row));
+      sw.innerHTML = cellHtml(col, row, i);
+      return;
+    }
+    const td = e.target.closest('td.ed');
+    if (td && !td.classList.contains('editing')) { e.preventDefault(); startEdit(td, true); }
+  });
+  tbody.addEventListener('click', e => {
+    const b = e.target.closest('.del');
+    if (!b) return;
+    const i = +b.closest('tr').dataset.i;
+    finish(true);
+    const [gone] = rows().splice(i, 1);
+    render();
+    cfg.onChange();
+    toast(cfg.deleted(gone, i), () => { rows().splice(Math.min(i, rows().length), 0, gone); render(); cfg.onChange(); });
+  });
+  render();
+  return { render: () => { if (!cur) render(); }, refreshCalc };
+}
+
+views.content = {
+  build(el) {
+    const box = page(el, 'Content', 'Switch on the sets you own. Only their spirits, aspects, adversaries and scenarios appear in the rest of the tracker. New or home-made content goes in the last row of each list.');
+    box.innerHTML = '<div class="cgrid"></div>';
+    const host = box.firstChild;
+    const C = S.content;
+    const prop = (k, extra) => Object.assign({ get: r => r[k], set: (r, v) => { r[k] = v; } }, extra);
+    // a corrected name is corrected everywhere it is used, so games and notes stay with it
+    const is = (a, b) => lcx(a) === lcx(b);
+    const moveNote = (kind, from, to) => { const n = S.notes[kind]; if (n[from] != null && from !== to) { if (n[to] == null) n[to] = n[from]; delete n[from]; } };
+    const renamed = kind => (old, now, row) => {
+      if (!old || !now) return;
+      if (kind === 'sets') { for (const k of ['spirits', 'aspects', 'adversaries', 'scenarios']) for (const r of C[k]) if (is(r.set, old)) r.set = now; }
+      else if (kind === 'spirits') {
+        for (const a of C.aspects) if (is(a.spirit, old)) a.spirit = now;
+        for (const g of S.games) for (const pl of g.players) if (is(pl.spirit, old)) pl.spirit = now;
+        for (const key of Object.keys(S.notes.spirits)) {
+          if (key === old) moveNote('spirits', key, now);
+          else if (key.startsWith(old + ' - ')) moveNote('spirits', key, now + key.slice(old.length));
+        }
+      } else if (kind === 'aspects') {
+        for (const g of S.games) for (const pl of g.players) if (is(pl.spirit, row.spirit) && is(pl.aspect, old)) pl.aspect = now;
+        moveNote('spirits', `${row.spirit} - ${old}`, `${row.spirit} - ${now}`);
+      } else if (kind === 'adversaries') {
+        for (const g of S.games) { if (is(g.adv1, old)) g.adv1 = now; if (is(g.adv2, old)) g.adv2 = now; }
+        moveNote('adversaries', old, now);
+      } else if (kind === 'scenarios') {
+        for (const g of S.games) if (is(g.scenario, old)) g.scenario = now;
+        moveNote('scenarios', old, now);
+      }
+      // the other lists on this page show the name too (a Spirit's Set, an Aspect's Spirit)
+      setTimeout(() => this.grids.forEach(g => g.render()), 0);
+    };
+    const setCol = () => prop('set', { type: 'sel', opts: () => C.sets.map(s => s.name).filter(Boolean) });
+    const inc = key => ({ type: 'calc', calc: (r, i) => !r.name ? '' : ST.lists[key][i] ? '<span class="ok" title="In play">✓</span>' : '<span title="Not in play: its set is not owned">–</span>' });
+    const add = (title, cfg) => {
+      const d = document.createElement('div');
+      d.className = 'card';
+      d.innerHTML = `<h3>${title}</h3>`;
+      host.appendChild(d);
+      cfg.onChange = changed;
+      cfg.isBlank = r => JSON.stringify(r) === JSON.stringify(cfg.blank());
+      cfg.deleted = r => `"${r.name}" deleted.`;
+      return makeGrid(d, cfg);
+    };
+    this.grids = [
+      add('Sets', { head: '<tr><th></th><th>Name</th><th>Owned</th></tr>', rows: () => C.sets, blank: () => ({ name: '', owned: false }),
+        cols: [prop('name', { type: 'text', cls: 'name', renamed: renamed('sets') }), prop('owned', { type: 'yn' })] }),
+      add('Spirits', { head: '<tr><th></th><th>Name</th><th>Set</th><th>In play</th></tr>', rows: () => C.spirits, blank: () => ({ name: '', set: '', image: '' }),
+        cols: [prop('name', { type: 'text', cls: 'name', renamed: renamed('spirits') }), setCol(), inc('spiritInclude')] }),
+      add('Aspects', { head: '<tr><th></th><th>Name</th><th>Spirit</th><th>Set</th><th>In play</th></tr>', rows: () => C.aspects, blank: () => ({ name: '', spirit: '', set: '' }),
+        cols: [prop('name', { type: 'text', renamed: renamed('aspects') }), prop('spirit', { type: 'sel', opts: () => C.spirits.map(s => s.name).filter(Boolean).sort((a, b) => lcx(a) < lcx(b) ? -1 : 1) }), setCol(), inc('aspectInclude')] }),
+      add('Adversaries', { head: '<tr><th></th><th>Name</th><th>Set</th>' + [0, 1, 2, 3, 4, 5, 6].map(l => `<th title="Difficulty at level ${l}" style="text-align:right">${l}</th>`).join('') + '<th>In play</th></tr>',
+        rows: () => C.adversaries, blank: () => ({ name: '', set: '', image: '', diff: [null, null, null, null, null, null, null] }),
+        cols: [prop('name', { type: 'text', cls: 'name', renamed: renamed('adversaries') }), setCol(),
+          ...[0, 1, 2, 3, 4, 5, 6].map(l => ({ type: 'num', cls: 'num', get: r => r.diff[l], set: (r, v) => { r.diff[l] = v; } })), inc('adversaryInclude')] }),
+      add('Scenarios', { head: '<tr><th></th><th>Name</th><th>Set</th><th style="text-align:right">Difficulty</th><th>In play</th></tr>', rows: () => C.scenarios, blank: () => ({ name: '', set: '', image: '', diff: null }),
+        cols: [prop('name', { type: 'text', cls: 'name', renamed: renamed('scenarios') }), setCol(), prop('diff', { type: 'num', cls: 'num' }), inc('scenarioInclude')] }),
+    ];
+  },
+  update() { this.grids.forEach(g => g.render()); },
+  stats() { this.grids.forEach(g => g.refreshCalc()); },
+};
+
+// ───────── Randomizer ─────────
+async function reroll() {
+  await pumpP;
+  try { RND = (await api('/api/random', {})).random; } catch (e) { setStatus(e.message, 'err'); return; }
+  if (built.randomizer) views.randomizer.update();
+}
+views.randomizer = {
+  build(el) {
+    const box = page(el, 'Randomizer', 'Draws a setup for the next game. What you have played, won and scored least with is more likely to come up.');
+    box.innerHTML = `<div class="card rctl">${togHtml('Adversary', 'id="rA"')}${togHtml('Scenario', 'id="rS"')}
+<span class="inl"><span>Spirits</span>${segHtml([1, 2, 3, 4, 5, 6], '', 'id="rN"')}</span>
+<button type="button" class="btn primary" id="rGo">Draw again<kbd>F9</kbd></button></div>
+<div class="draw" id="rOut"></div><div class="card dlv" id="rDiff"></div>`;
+    const set = () => { changed(); reroll(); this.update(); };
+    $('rA').addEventListener('change', e => { S.randomizer.adversary = e.target.checked; set(); });
+    $('rS').addEventListener('change', e => { S.randomizer.scenario = e.target.checked; set(); });
+    $('rN').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.randomizer.spirits = +b.dataset.v; set(); });
+    $('rGo').addEventListener('click', reroll);
+    this.update();
+  },
+  update() {
+    const r = S.randomizer, n = Math.min(6, Math.max(1, Math.round(r.spirits) || 1));
+    $('rA').checked = !!r.adversary;
+    $('rS').checked = !!r.scenario;
+    for (const b of $('rN').children) b.classList.toggle('on', +b.dataset.v === n);
+    const card = (label, value) => `<div class="card"><small>${label}</small><b>${value ? esc(value) : '<span class="muted">–</span>'}</b></div>`;
+    let h = '';
+    if (r.adversary) h += card('Adversary', RND.adversary);
+    if (r.scenario) h += card('Scenario', RND.scenario);
+    for (let i = 0; i < n; i++) h += card(n > 1 ? 'Spirit ' + (i + 1) : 'Spirit', RND.spirits[i]);
+    $('rOut').innerHTML = h;
+    const lev = ['Base', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Level 6'];
+    $('rDiff').innerHTML = r.adversary
+      ? '<h3>Difficulty of this setup, by adversary level</h3><div>' + lev.map((l, i) => `<span><small>${l}</small><b>${fmt(RND.difficulty[i])}</b></span>`).join('') + '</div>'
+      : `<h3>Difficulty of this setup</h3><div><span><small>No adversary</small><b>${fmt(RND.difficulty[0])}</b></span></div>`;
+  },
+  stats() { },
+};
+
+// ───────── statistics pages ─────────
+function takeNote(td) {
+  const { kind, name } = td.dataset, v = td.innerText.replace(/\n+$/, '');
+  if ((S.notes[kind][name] || '') === v) return;
+  if (v) S.notes[kind][name] = v; else delete S.notes[kind][name];
+  changed();
+}
+// kept while typing (a moment after the last key), so closing the window mid-note loses nothing
+let noteT = 0;
+document.addEventListener('input', e => {
+  const td = e.target.closest && e.target.closest('.note');
+  if (!td) return;
+  clearTimeout(noteT);
+  noteT = setTimeout(() => takeNote(td), 400);
+});
+document.addEventListener('focusout', e => {
+  const td = e.target.closest && e.target.closest('.note');
+  if (!td) return;
+  clearTimeout(noteT);
+  takeNote(td);
+});
+// figures that only mean something once played stay empty until then; `always` is for fixed facts such as a Scenario's difficulty
+const numCol = (key, label, always) => ({ key, label, cls: 'n', val: r => r[key], html: r => always || r.games ? fmt(r[key]) : '', first: -1 });
+const rateCol = { key: 'rate', label: 'Win rate', val: r => r.games ? r.rate : -1, first: -1,
+  html: r => r.games ? `<div class="rate"><div class="meter"><i style="width:${Math.round(r.rate * 100)}%"></i></div><span>${pct(r.rate)}</span></div>` : '' };
+const avgCol = { key: 'avgScore', label: 'Avg score', cls: 'n', val: r => r.avgScore ?? -1e9, html: r => r.games ? avg1(r.avgScore) : '', first: -1 };
+const lastCol = { key: 'last', label: 'Last played', cls: 'dt', val: r => r.last || '', html: r => r.last ? niceDate(r.last) : '', first: -1 };
+function statView(kind, cfg) {
+  return {
+    sort: null, dir: 1, q: '', played: false,
+    build(el) {
+      const body = page(el, cfg.title, cfg.sub, (cfg.key || '') + (cfg.tools || '') + '<input type="search" class="search" placeholder="Filter…">' + (cfg.noPlayed ? '' : togHtml('Played only')), true);
+      body.innerHTML = '<div class="card scroller"></div>';
+      this.box = body.firstChild;
+      el.querySelector('.search').addEventListener('input', e => { this.q = lcx(e.target.value.trim()); this.update(); });
+      if (!cfg.noPlayed) el.querySelector('.tools .tog input').addEventListener('change', e => { this.played = e.target.checked; this.update(); });
+      if (cfg.init) cfg.init(el, this);
+      this.box.addEventListener('click', e => {
+        const th = e.target.closest('th[data-s]');
+        if (!th) return;
+        const c = cfg.cols.find(c => c.key === th.dataset.s);
+        if (this.sort !== c.key) { this.sort = c.key; this.dir = c.first; }
+        else if (this.dir === c.first) this.dir = -c.first;
+        else this.sort = null;   // third click: back to the usual order
+        this.update();
+      });
+      this.update();
+    },
+    update() {
+      let rows = cfg.rows().slice();
+      if (this.q) rows = rows.filter(r => lcx(r.name).includes(this.q));
+      if (this.played) rows = rows.filter(r => r.games > 0);
+      if (cfg.sync) cfg.sync();
+      const sc = cfg.cols.find(c => c.key === this.sort);
+      if (sc) rows.sort((a, b) => { const x = sc.val(a), y = sc.val(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * this.dir; });
+      let h = '<table class="list"><thead><tr>' + cfg.cols.map(c => `<th${c.val ? ` data-s="${c.key}"` : ''} class="${c.cls || ''}">${c.label}<span class="ar">${this.sort === c.key ? (this.dir > 0 ? '↑' : '↓') : ''}</span></th>`).join('') + (cfg.noNotes ? '' : '<th>Notes</th>') + '</tr></thead><tbody>';
+      for (const r of rows) {
+        h += `<tr${r.games ? '' : ' class="unplayed"'}>` + cfg.cols.map(c => `<td class="${c.cls || ''}">${c.html(r)}</td>`).join('') +
+          (cfg.noNotes ? '' : `<td><div class="note" contenteditable="plaintext-only" data-kind="${kind}" data-name="${esc(r.name)}">${esc(S.notes[kind][r.name] || '')}</div></td>`) + '</tr>';
+      }
+      this.box.innerHTML = rows.length ? h + '</tbody></table>' : `<div class="empty">${cfg.rows().length ? 'Nothing matches.' : cfg.empty || 'Nothing here yet: switch on the sets you own in Content.'}</div>`;
+    },
+  };
+}
+function spiritName(name) { // "Spirit - Aspect" entries show the Aspect in a quieter tone
+  const p = name.indexOf(' - ');
+  if (p > 0 && findCI(S.content.spirits, name.slice(0, p))) return `${esc(name.slice(0, p))} <small>· ${esc(name.slice(p + 3))}</small>`;
+  return esc(name);
+}
+const nameCol = (label, html) => ({ key: 'name', label, cls: 'nm', val: r => lcx(r.name), html: html || (r => esc(r.name)), first: 1 });
+views.spirits = statView('spirits', { title: 'Spirits', rows: () => ST.spirits,
+  // a spirit played with an aspect: on its own line, or counted with the plain spirit
+  tools: `<span class="inl" title="Separate: a spirit played with an aspect has its own line. Combine: it is counted with the plain spirit."><span class="muted">Aspects</span>${segHtml(['Separate', 'Combine'], '', 'id="setAspects"')}</span>`,
+  init: () => $('setAspects').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.aspects = b.dataset.v; changed(); views.spirits.update(); }),
+  sync: () => { const v = S.settings.aspects === 'Combine' ? 'Combine' : 'Separate'; for (const b of $('setAspects').children) b.classList.toggle('on', b.dataset.v === v); },
+  cols: [nameCol('Spirit', r => spiritName(r.name)), numCol('games', 'Games'), numCol('wins', 'Wins'), rateCol, numCol('maxDiff', 'Hardest win'), numCol('maxScore', 'Best score'), avgCol, lastCol] });
+views.adversaries = statView('adversaries', { title: 'Adversaries', rows: () => ST.adversaries,
+  key: '<span class="keyline"><span class="lvls"><span class="won">6</span></span>level beaten<span class="lvls"><span class="played">6</span></span>played, not beaten</span>',
+  cols: [nameCol('Adversary'), numCol('games', 'Games'), numCol('wins', 'Wins'), rateCol, numCol('maxLvl', 'Highest level'), numCol('maxWinLvl', 'Highest level won'),
+    { key: 'diff', label: 'Difficulty at level 0–6', html: r => '<div class="lvls">' + r.diff.map((d, l) => {
+      const st = l <= r.maxWinLvl && r.wins > 0 ? 'won' : l <= r.maxLvl && r.games > 0 ? 'played' : '';
+      return `<span class="${st}" title="Level ${l}: difficulty ${fmt(d)}${st === 'won' ? ', beaten' : st ? ', played' : ''}">${fmt(d)}</span>`;
+    }).join('') + '</div>' },
+    numCol('maxScore', 'Best score'), avgCol, lastCol] });
+views.scenarios = statView('scenarios', { title: 'Scenarios', rows: () => ST.scenarios,
+  cols: [nameCol('Scenario'), numCol('games', 'Games'), numCol('wins', 'Wins'), rateCol, numCol('diff', 'Difficulty', true), numCol('maxScore', 'Best score'), avgCol, lastCol] });
+
+// Players: built here from the games (a seat counts when it has both a name and a spirit, in a game that counts)
+function playerRows() {
+  const map = new Map();
+  S.games.forEach((g, i) => {
+    const c = ST.games[i];
+    if (!c || !c.players) return;
+    const seen = new Set();
+    for (const p of g.players) {
+      const nm = (p.name || '').trim();
+      if (!nm || !p.spirit) continue;
+      const k = lcx(nm);
+      let r = map.get(k);
+      if (!r) map.set(k, r = { name: nm, games: 0, wins: 0, best: null, sum: 0, last: '', sp: new Map() });
+      const sk = lcx(p.spirit), e = r.sp.get(sk);
+      if (e) e[1]++; else r.sp.set(sk, [p.spirit, 1]);
+      if (seen.has(k)) continue;   // someone running two spirits still played one game
+      seen.add(k);
+      r.games++;
+      if (g.win) r.wins++;
+      if (c.score != null && (r.best == null || c.score > r.best)) r.best = c.score;
+      r.sum += c.score || 0;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(g.date || '') && g.date > r.last) r.last = g.date;
+    }
+  });
+  return [...map.values()].map(r => {
+    const top = [...r.sp.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    return { name: r.name, games: r.games, wins: r.wins, rate: r.wins / r.games, kinds: r.sp.size, top: top[0], topN: top[1], maxScore: r.best ?? 0, avgScore: r.sum / r.games, last: r.last };
+  }).sort((a, b) => lcx(a.name).localeCompare(lcx(b.name)));
+}
+views.players = statView('players', { title: 'Players', sub: 'Everyone whose name is filled in next to a spirit. The score is the game\'s score, shared by the table.', rows: playerRows,
+  noNotes: true, noPlayed: true, empty: 'No named players yet. Add player names when you record a game.',
+  cols: [nameCol('Player'), numCol('games', 'Games'), numCol('wins', 'Wins'), rateCol, numCol('kinds', 'Different spirits'),
+    { key: 'top', label: 'Most played', val: r => lcx(r.top), first: 1, html: r => `${esc(r.top)} <small>× ${r.topN}</small>` }, numCol('maxScore', 'Best score'), avgCol, lastCol] });
+
+// ───────── Overview: everything here is worked out from the games ─────────
+const avg1 = v => v == null ? '' : String(Math.round(v * 10) / 10);
+const BANDS = [['0–2', d => d < 3], ['3–5', d => d < 6], ['6–8', d => d < 9], ['9 and up', () => true]];
+function overviewData() {
+  const o = { n: 0, w: 0, sumScore: 0, order: [], ends: { true: new Map(), false: new Map() },
+    bands: BANDS.map(b => ({ label: b[0], games: 0, wins: 0, sum: 0 })),
+    counts: [1, 2, 3, 4, 5, 6].map(k => ({ label: k, games: 0, wins: 0, sum: 0 })),
+    avgs: [['All games', () => true], ['Wins', g => g.win], ['Losses', g => !g.win]].map(([label, test]) => ({ label, test, games: 0, score: 0, diff: 0, dahan: 0, dn: 0, blight: 0, bn: 0 })),
+    spPlayed: new Set(), spWon: new Set(), asPlayed: new Set(), asWon: new Set() };
+  S.games.forEach((g, i) => {
+    const c = ST.games[i];
+    if (!c || !c.players) return;
+    o.n++; if (g.win) o.w++;
+    o.sumScore += c.score;
+    o.order.push({ d: g.date || '', i, win: g.win });
+    const e = o.ends[!!g.win], k = g.ending || '';
+    e.set(k, (e.get(k) || 0) + 1);
+    const b = o.bands[BANDS.findIndex(x => x[1](c.difficulty))];
+    b.games++; b.sum += c.score; if (g.win) b.wins++;
+    const pc = o.counts[Math.min(c.players, 6) - 1];
+    pc.games++; pc.sum += c.score; if (g.win) pc.wins++;
+    for (const a of o.avgs) if (a.test(g)) {
+      a.games++; a.score += c.score; a.diff += c.difficulty;
+      if (g.dahan != null) { a.dahan += g.dahan; a.dn++; }
+      if (g.blight != null) { a.blight += g.blight; a.bn++; }
+    }
+    for (const p of g.players) {
+      if (!p.spirit) continue;
+      const sk = lcx(p.spirit);
+      o.spPlayed.add(sk); if (g.win) o.spWon.add(sk);
+      if (p.aspect) { const ak = sk + '\n' + lcx(p.aspect); o.asPlayed.add(ak); if (g.win) o.asWon.add(ak); }
+    }
+  });
+  // streaks, in date order (games without a date first, in the order they were entered)
+  o.order.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i);
+  let run = 0, best = 0;
+  for (const x of o.order) { run = x.win ? run + 1 : 0; if (run > best) best = run; }
+  o.longest = best;
+  o.cur = 0; o.curWin = o.order.length ? o.order[o.order.length - 1].win : false;
+  for (let k = o.order.length - 1; k >= 0 && o.order[k].win === o.curWin; k--) o.cur++;
+  return o;
+}
+views.overview = {
+  build(el) { this.box = page(el, 'Overview', 'Your progress through the game, and where your wins and losses come from.'); this.update(); },
+  update() {
+    const o = overviewData(), box = this.box;
+    if (!o.n) { box.innerHTML = '<div class="card empty"><b>No games yet</b>Record a game and this page fills in.</div>'; return; }
+    const tile = (label, value, sub) => `<div class="card kpi"><small>${label}</small><b>${value}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+    const plural = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + 's'}`;
+    const meter = f => `<div class="rate"><div class="meter"><i style="width:${Math.round(f * 100)}%"></i></div><span>${pct(f)}</span></div>`;
+    let h = '<div class="ovk">' + tile('Games played', o.n) + tile('Win rate', pct(o.w / o.n), `${o.w} won, ${o.n - o.w} lost`) +
+      tile('Current streak', o.cur, o.curWin ? (o.cur === 1 ? 'win' : 'wins in a row') : (o.cur === 1 ? 'loss' : 'losses in a row')) +
+      tile('Longest winning streak', o.longest, o.longest === 1 ? 'game' : 'games') + tile('Average score', avg1(o.sumScore / o.n)) + '</div><div class="ov">';
+
+    // collection progress
+    const L = ST.lists, owned = new Set(L.spirits.map(lcx));
+    const cnt = set => [...set].filter(k => owned.has(k)).length, nSp = owned.size;
+    const asKey = a => lcx(a.spirit) + '\n' + lcx(a.name);
+    const prog = (label, done, total) => total ? `<tr><th>${label}</th><td>${meter(done / total)}</td><td class="n">${done} <small>of ${total}</small></td></tr>` : '';
+    const advPlayed = ST.adversaries.filter(a => a.games > 0).length, advWon = ST.adversaries.filter(a => a.wins > 0).length;
+    const scePlayed = ST.scenarios.filter(a => a.games > 0).length, sceWon = ST.scenarios.filter(a => a.wins > 0).length;
+    const todo = (label, names) => names.length ? `<details class="todo"><summary>${label}: ${names.length}</summary><div class="chips">${names.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div></details>` : '';
+    h += '<div class="card ovc"><h2>Progress</h2><table class="prog">' +
+      prog('Spirits played', cnt(o.spPlayed), nSp) + prog('Spirits won with', cnt(o.spWon), nSp) +
+      prog('Aspects played', L.aspects.filter(a => o.asPlayed.has(asKey(a))).length, L.aspects.length) +
+      prog('Adversaries played', advPlayed, ST.adversaries.length) + prog('Adversaries beaten', advWon, ST.adversaries.length) +
+      prog('Scenarios played', scePlayed, ST.scenarios.length) + prog('Scenarios won', sceWon, ST.scenarios.length) + '</table>' +
+      todo('Spirits not played yet', L.spirits.filter(n => !o.spPlayed.has(lcx(n)))) +
+      todo('Adversaries not played yet', ST.adversaries.filter(a => !a.games).map(a => a.name)) +
+      todo('Scenarios not played yet', ST.scenarios.filter(a => !a.games).map(a => a.name)) + '</div>';
+
+    // adversary ladder
+    if (ST.adversaries.length) {
+      h += '<div class="card ovc"><h2>Adversary levels</h2><p class="keyline"><span class="lvls"><span class="won">3</span></span>beaten<span class="lvls"><span class="played">3</span></span>played, not beaten</p><table class="prog ladder">' +
+        ST.adversaries.map(r => `<tr><th>${esc(r.name)}</th><td><div class="lvls">` + [0, 1, 2, 3, 4, 5, 6].map(l => {
+          const st = l <= r.maxWinLvl && r.wins > 0 ? 'won' : l <= r.maxLvl && r.games > 0 ? 'played' : '';
+          return `<span class="${st}" title="Level ${l}${st === 'won' ? ': beaten' : st ? ': played, not beaten' : ''}">${l}</span>`;
+        }).join('') + '</div></td></tr>').join('') + '</table></div>';
+    }
+
+    // how games ended
+    const endRows = win => {
+      const m = o.ends[win], total = [...m.values()].reduce((a, b) => a + b, 0);
+      const names = [...ENDINGS[win], ...[...m.keys()].filter(k => k && !ENDINGS[win].includes(k)), ''];
+      return `<h3>${win ? 'Wins' : 'Losses'} <small>${total}</small></h3>` + (total ? '<table class="prog">' + names.map(k => {
+        const v = m.get(k) || 0;
+        if (!k && !v) return '';
+        return `<tr${v ? '' : ' class="zero"'}><th>${k ? esc(k) : 'Not recorded'}</th><td>${meter(v / total)}</td><td class="n">${v}</td></tr>`;
+      }).join('') + '</table>' : '<p class="muted">None yet.</p>');
+    };
+    h += '<div class="card ovc"><h2>How games ended</h2>' + endRows(true) + endRows(false) + '</div>';
+
+    // difficulty bands, number of spirits, averages
+    const tbl = (first, rows, cells, head) => '<table class="list mini"><thead><tr><th>' + first + '</th>' + head.map(x => `<th class="n">${x}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(r => `<tr${r.games ? '' : ' class="unplayed"'}><td>${r.label}</td>` + cells(r).map((x, k) => `<td class="${k === 2 ? '' : 'n'}">${r.games ? x : ''}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+    const std = r => [r.games, r.wins, meter(r.games ? r.wins / r.games : 0), avg1(r.sum / r.games)];
+    h += '<div class="card ovc"><h2>By difficulty</h2>' + tbl('Difficulty', o.bands, std, ['Games', 'Wins', 'Win rate', 'Avg score']) + '</div>';
+    h += '<div class="card ovc"><h2>By number of spirits</h2>' + tbl('Spirits in the game', o.counts.map(r => Object.assign({}, r, { label: r.label === 6 ? '6 or more' : r.label })), std, ['Games', 'Wins', 'Win rate', 'Avg score']) + '</div>';
+    h += '<div class="card ovc"><h2>Averages</h2><table class="list mini"><thead><tr><th></th><th class="n">Games</th><th class="n">Score</th><th class="n">Difficulty</th><th class="n">Dahan left</th><th class="n">Blight</th></tr></thead><tbody>' +
+      o.avgs.map(a => `<tr${a.games ? '' : ' class="unplayed"'}><td>${a.label}</td><td class="n">${a.games}</td><td class="n">${a.games ? avg1(a.score / a.games) : ''}</td><td class="n">${a.games ? avg1(a.diff / a.games) : ''}</td><td class="n">${a.dn ? avg1(a.dahan / a.dn) : ''}</td><td class="n">${a.bn ? avg1(a.blight / a.bn) : ''}</td></tr>`).join('') + '</tbody></table></div>';
+    box.innerHTML = h + '</div>';
+  },
+};
+
+// ───────── combinations: one page, six grids ─────────
+const tip = { key: null,
+  show(html, x, y) {
+    const t = $('tip');
+    if (html != null) t.innerHTML = html;
+    t.hidden = false;
+    const w = t.offsetWidth, h = t.offsetHeight;
+    t.style.left = Math.max(4, Math.min(x + 16, innerWidth - w - 8)) + 'px';
+    t.style.top = (y + 20 + h > innerHeight - 8 ? Math.max(4, y - h - 12) : y + 20) + 'px';
+  },
+  hide() { $('tip').hidden = true; this.key = null; } };
+const nameAt = i => ST.lists.names[i];
+const T5 = hi => ['Plays', 'Wins', hi, 'Highest Score', 'Win Rate'];
+// Player × Spirit is worked out here from the games; the columns are the same names as the other grids
+let psCache = null, psEpoch = -1;
+function playerSpirit() {
+  if (psCache && psEpoch === epoch) return psCache;
+  const names = ST.lists.names, col = new Map(), combine = S.settings.aspects === 'Combine';
+  names.forEach((n, i) => { const k = lcx(n); if (col.has(k)) col.get(k).push(i); else col.set(k, [i]); });
+  const players = new Map(), cells = [];
+  S.games.forEach((g, gi) => {
+    const c = ST.games[gi];
+    if (!c || !c.players) return;
+    const seen = new Set();
+    for (const p of g.players) {
+      const nm = (p.name || '').trim();
+      if (!nm || !p.spirit) continue;
+      const xs = col.get(lcx(combine || !p.aspect ? p.spirit : `${p.spirit} - ${p.aspect}`));
+      if (!xs) continue;
+      const k = lcx(nm);
+      if (!players.has(k)) players.set(k, nm);
+      for (const x of xs) {
+        if (seen.has(k + '\n' + x)) continue;
+        seen.add(k + '\n' + x);
+        cells.push([k, x, g.win, c.difficulty, c.score]);
+      }
+    }
+  });
+  const keys = [...players.keys()].sort((a, b) => a.localeCompare(b)), row = new Map(keys.map((k, i) => [k, i]));
+  const rows = keys.length, cols = names.length, len = rows * cols;
+  const m = { rows, cols, valid: [], names: keys.map(k => players.get(k)), plays: new Array(len).fill(0), wins: new Array(len).fill(0), hi: new Array(len).fill(0), score: new Array(len).fill(0) };
+  const has = new Uint8Array(len);
+  for (const [k, c, win, diff, score] of cells) {
+    const x = row.get(k) * cols + c;
+    m.plays[x]++;
+    if (!has[x] || score > m.score[x]) m.score[x] = score;
+    has[x] = 1;
+    if (win) { m.wins[x]++; if (m.wins[x] === 1 || diff > m.hi[x]) m.hi[x] = diff; }
+  }
+  psCache = m; psEpoch = epoch;
+  return m;
+}
+const GRIDS = {
+  spiritCombos: { label: 'Spirit pairs', sub: 'Two spirits in the same game. Solo games do not appear here.',
+    types: T5('Highest Difficulty'), hi: 'Hardest win', m: () => ST.spiritCombos, rowLabel: r => [nameAt(r)], colLabel: nameAt },
+  adversaryCombos: { label: 'Adversary × Spirit', sub: 'Each spirit against each adversary.',
+    types: T5('Highest Level'), hi: 'Highest level won', m: () => ST.adversaryCombos, rowLabel: r => [ST.adversaries[r].name], colLabel: nameAt },
+  scenarioCombos: { label: 'Scenario × Spirit', sub: 'Each spirit in each scenario.',
+    types: ['Plays', 'Wins', 'Highest Score', 'Win Rate'], m: () => ST.scenarioCombos, rowLabel: r => [ST.scenarios[r].name], colLabel: nameAt },
+  advSce: { label: 'Adversary × Scenario', sub: 'Each adversary in each scenario.',
+    types: T5('Highest Level'), hi: 'Highest level won', m: () => ST.advSce, rowLabel: r => [ST.scenarios[r].name], colLabel: c => ST.adversaries[c].name },
+  sas: { label: 'All three', sub: 'Each spirit against each adversary in each scenario, grouped by adversary.',
+    types: T5('Highest Difficulty'), hi: 'Hardest win', m: () => ST.sas,
+    rowLabel: r => { const ns = ST.lists.scenarios.length; return [ST.lists.adversaries[Math.floor(r / ns)], ST.lists.scenarios[r % ns]]; }, colLabel: nameAt },
+  playerSpirit: { label: 'Player × Spirit', sub: 'Each named player with each spirit.', empty: 'No named players yet. Add player names when you record a game.',
+    types: T5('Highest Difficulty'), hi: 'Hardest win', m: playerSpirit, rowLabel: r => [playerSpirit().names[r]], colLabel: nameAt },
+};
+views.combos = {
+  hide: false, id: 'spiritCombos',
+  build(el) {
+    try { this.hide = localStorage.getItem('sit-hide') === '1'; } catch (e) { }
+    if (GRIDS[S.views.combo]) this.id = S.views.combo;
+    const legend = '<span class="legend"><span>Low</span>' + [1, 2, 3, 4, 5, 6, 7].map(n => `<i class="h${n}"></i>`).join('') + '<span>High</span></span>';
+    const body = page(el, 'Combinations', '', legend + togHtml('Hide unplayed', this.hide ? 'checked' : ''), true);
+    body.innerHTML = `<div class="cbar"><div class="seg" data-role="grid">${Object.entries(GRIDS).map(([k, g]) => `<button type="button" data-v="${k}">${g.label}</button>`).join('')}</div><div class="seg" data-role="type"></div></div><p class="csub"></p><div class="card scroller"></div>`;
+    this.box = body.lastChild;
+    this.sub = body.querySelector('.csub');
+    this.gseg = body.querySelector('[data-role=grid]');
+    this.seg = body.querySelector('[data-role=type]');
+    this.gseg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; this.unhover(); this.id = S.views.combo = b.dataset.v; this.box.scrollTo(0, 0); changed(); this.update(); });
+    this.seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.views[this.id] = b.dataset.v; changed(); this.update(); });
+    el.querySelector('.tools .tog input').addEventListener('change', e => { this.hide = e.target.checked; try { localStorage.setItem('sit-hide', this.hide ? '1' : '0'); } catch (x) { } this.update(); });
+    this.box.addEventListener('mousemove', e => this.hover(e));
+    this.box.addEventListener('mouseleave', () => this.unhover());
+    this.box.addEventListener('scroll', () => this.unhover());
+    this.update();
+  },
+  unhover() { tip.hide(); if (this.hl) { this.hl.forEach(t => t.classList.remove('hl')); this.hl = null; } },
+  hover(e) {
+    const td = e.target.closest('td');
+    if (!td || td.classList.contains('x') || !td.parentNode.dataset.r) return this.unhover();
+    const cfg = GRIDS[this.id], m = this.m, r = +td.parentNode.dataset.r, c = this.C[td.cellIndex - 1], x = r * m.cols + c, key = this.id + ':' + x;
+    if (tip.key === key) return tip.show(null, e.clientX, e.clientY);
+    this.unhover();
+    tip.key = key;
+    this.hl = [td.parentNode.cells[0], this.box.querySelector('thead tr').cells[td.cellIndex]];
+    this.hl.forEach(t => t.classList.add('hl'));
+    const p = m.plays[x], w = m.wins[x];
+    let h = `<div class="t">${cfg.rowLabel(r).map(esc).join(' <span>+</span> ')} <span>+</span> ${esc(cfg.colLabel(c))}</div>`;
+    if (p > 0) {
+      h += `<table><tr><td>Plays</td><td>${fmt(p)}</td></tr><tr><td>Wins</td><td>${fmt(w)}</td></tr><tr><td>Win rate</td><td>${pct(w / p)}</td></tr>`;
+      if (cfg.hi) h += `<tr><td>${cfg.hi}</td><td>${w > 0 ? fmt(m.hi[x]) : '–'}</td></tr>`;
+      h += `<tr><td>Best score</td><td>${fmt(m.score[x])}</td></tr></table>`;
+    } else h += '<span class="muted">Not played yet</span>';
+    tip.show(h, e.clientX, e.clientY);
+  },
+  update() {
+    const id = this.id, cfg = GRIDS[id], m = this.m = cfg.m();
+    const type = cfg.types.includes(S.views[id]) ? S.views[id] : cfg.types[0];
+    for (const b of this.gseg.children) b.classList.toggle('on', b.dataset.v === id);
+    this.seg.innerHTML = cfg.types.map(t => `<button type="button" data-v="${t}"${t === type ? ' class="on"' : ''}>${t}</button>`).join('');
+    this.sub.textContent = cfg.sub;
+    const isRate = type === 'Win Rate', isHi = type.startsWith('Highest ') && type !== 'Highest Score';
+    const arr = type === 'Plays' ? m.plays : type === 'Wins' ? m.wins : type === 'Highest Score' ? m.score : m.hi;
+    const valid = m.valid && m.valid.length ? m.valid : null;
+    let R = Array.from({ length: m.rows }, (_, i) => i), C = Array.from({ length: m.cols }, (_, i) => i);
+    const rp = new Uint8Array(m.rows), cp = new Uint8Array(m.cols);
+    let lo = 0, hi = isRate ? 1 : 0;
+    for (let r = 0, x = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++, x++) {
+      if (!(m.plays[x] > 0) || (valid && !valid[x])) continue;
+      rp[r] = cp[c] = 1;
+      if (!isRate) { const v = arr[x]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    }
+    if (this.hide) { R = R.filter(r => rp[r]); C = C.filter(c => cp[c]); }
+    this.C = C;
+    if (!m.rows || !m.cols) { this.box.innerHTML = `<div class="empty">${m.cols && cfg.empty || 'Nothing to show yet: switch on the sets you own in Content.'}</div>`; return; }
+    if (!R.length || !C.length) { this.box.innerHTML = '<div class="empty"><b>Nothing played yet</b>Switch off “Hide unplayed” to see every combination.</div>'; return; }
+    let h = '<table class="heat"><thead><tr><th class="rh corner"></th>' + C.map(c => `<th><div class="vt">${esc(cfg.colLabel(c))}</div></th>`).join('') + '</tr></thead><tbody>';
+    let group = null;
+    for (const r of R) {
+      const lab = cfg.rowLabel(r);
+      if (lab.length > 1 && lab[0] !== group) { group = lab[0]; h += `<tr class="grp"><th colspan="${C.length + 1}"><span>${esc(group)}</span></th></tr>`; }
+      h += `<tr data-r="${r}"><th class="rh">${esc(lab[lab.length - 1])}</th>`;
+      for (const c of C) {
+        const x = r * m.cols + c;
+        if (valid && !valid[x]) { h += '<td class="x"></td>'; continue; }
+        if (!(m.plays[x] > 0)) { h += '<td></td>'; continue; }
+        if (isHi && !(m.wins[x] > 0)) { h += '<td class="h0">–</td>'; continue; }
+        const v = isRate ? m.wins[x] / m.plays[x] : arr[x];
+        const t = hi > lo ? (v - lo) / (hi - lo) : v > 0 ? 1 : 0;
+        h += `<td class="h${t <= 0 ? 0 : Math.min(7, Math.ceil(t * 7))}">${isRate ? pct(v) : fmt(v)}</td>`;
+      }
+      h += '</tr>';
+    }
+    this.box.innerHTML = h + '</tbody></table>';
+  },
+};
+
+// ───────── Help ─────────
+views.instructions = {
+  build(el) {
+    const box = page(el, 'Help');
+    box.innerHTML = `<div class="card doc">
+<h2>Games</h2>
+<p><b>New game</b> opens a panel on the right; click a game in the list to change it. Everything is saved as you type. A game needs at least one spirit to be counted.</p>
+<table>
+<tr><th>Difficulty</th><td>Adversary + scenario + 1 for the thematic map (+ the difficulty modifier under Adjustments). With two adversaries: the higher difficulty plus half the lower, rounded up.</td></tr>
+<tr><th>Score</th><td>Win: 5 × difficulty + 10 + 2 per invader card left in the deck. Loss: 2 × difficulty + 1 per invader card used. Then + Dahan ÷ players − blight ÷ players, each rounded down.<br>If you only know the final score, type it in the Score box. Clear the box to calculate again.</td></tr>
+<tr><th>How it ended</th><td>For your own record; it changes no number. Wins: Terror Level I (no invaders left), II (no towns or cities), III (no cities), or the fear deck running out. Losses: the blight card running out, a spirit with no presence left, or an empty invader deck.</td></tr>
+</table>
+
+<h2>Statistics</h2>
+<p>Click a column heading to sort; a third click goes back to the usual order. The Notes column is yours to write in. On Spirits, <b>Aspects</b> decides whether a spirit played with an aspect has its own line (Separate) or is counted with the plain spirit (Combine); Combinations follows the same choice.</p>
+<p><b>Overview</b> shows how much of the game you have tried, how your games ended, and your results by difficulty and by number of spirits. <b>Players</b> lists everyone whose name is filled in next to a spirit.</p>
+
+<h2>Combinations</h2>
+<p>Choose which two things to compare, then what the cells show. Darker means more; an empty cell has not been played. Point at a cell to see all of its numbers. In Spirit pairs, a game with three or more spirits counts for every pair in it.</p>
+
+<h2>Randomizer</h2>
+<p>Draws favour what has fewer plays, fewer wins and a lower best score. The adversary is drawn first, then the scenario, then the spirits, each taking the earlier draws into account; a spirit never comes up twice. <b>F9</b> draws again.</p>
+
+<h2>Content</h2>
+<p>Switch on the sets you own. To add something new or home-made, type it in the last row of a list and give it a set; hover a row number to delete a row.</p>
+
+<h2>Your data</h2>
+<p id="dataWhere"></p>
+<p><code id="dataPath"></code></p>
+<p class="btnrow"><button type="button" class="btn" id="expNow">Save a copy…</button><button type="button" class="btn" id="expPrev">Save a copy of the previous session…</button><button type="button" class="btn" id="impBtn">Load a copy…</button><input type="file" id="impFile" accept=".json,application/json" hidden></p>
+<p class="muted" id="dataMsg"></p>
+<p class="muted">This program is an adaptation of the Spirit Island Tracker Excel workbook by BoardGameGeek user thepov, which builds on the layout by BoardGameGeek user MaxRE. The statistics, scoring and randomizer follow that workbook. Unofficial fan-made tool; Spirit Island is a game by R. Eric Reuss, published by Greater Than Games.</p>
+</div>`;
+    $('dataPath').textContent = DATA_PATH;
+    $('dataWhere').textContent = EMBEDDED
+      ? 'Everything you enter is kept inside the program file itself, so this one file is all there is to back up or move:'
+      : 'Saved in this file, with the previous session kept beside it as .bak.json:';
+    const msg = t => { $('dataMsg').textContent = t; };
+    const save = async (url, name) => {
+      msg('');
+      try {
+        await pumpP;
+        const r = await fetch(url);
+        if (!r.ok) { msg(url.includes('prev') ? 'There is no previous session yet.' : 'Nothing to save.'); return; }
+        const text = await r.text();
+        if (window.showSaveFilePicker) {
+          try {
+            const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Tracker data', accept: { 'application/json': ['.json'] } }] });
+            const w = await h.createWritable(); await w.write(text); await w.close();
+            msg('Saved as ' + h.name + '.');
+            return;
+          } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        msg('Saved to your Downloads folder as ' + name + '.');
+      } catch (e) { msg('Could not save the copy: ' + e.message); }
+    };
+    $('expNow').onclick = () => save('/api/export', `Spirit Island Tracker ${today()}.json`);
+    $('expPrev').onclick = () => save('/api/export?prev=1', `Spirit Island Tracker ${today()} (previous session).json`);
+    $('impBtn').onclick = () => { $('impFile').value = ''; $('impFile').click(); };
+    $('impFile').onchange = async () => {
+      const f = $('impFile').files[0];
+      if (!f) return;
+      msg('');
+      let d;
+      try { d = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch (e) { d = null; }
+      if (!d || !Array.isArray(d.games) || !d.content || !Array.isArray(d.content.spirits) || !d.content.spirits.length) { msg(`"${f.name}" is not a copy saved by the tracker.`); return; }
+      if (!confirm(`Replace everything in the tracker with "${f.name}" (${d.games.length} game${d.games.length === 1 ? '' : 's'})?\n\nWhat is in the tracker now (${S.games.length} game${S.games.length === 1 ? '' : 's'}) will be replaced.`)) return;
+      try {
+        await pumpP;
+        await api('/api/save', d);
+        try { await api('/api/random', {}); } catch (e) { }   // the draw on the Randomizer page was made from the old data
+        location.reload();
+      } catch (e) { msg('Could not load the copy: ' + e.message); }
+    };
+  },
+};
+
+// ───────── shell ─────────
+function show(id) {
+  if (GRIDS[id]) id = 'combos';
+  if (!TABS.some(t => t[0] === id)) id = 'games';
+  tip.hide();
+  active = id;
+  for (const [k, title] of TABS) {
+    $('t-' + k).hidden = k !== id;
+    $('b-' + k).classList.toggle('on', k === id);
+    if (k === id) document.title = title + ' · Spirit Island Tracker';
+  }
+  const v = views[id];
+  if (!built[id]) { built[id] = true; v.build($('t-' + id)); }
+  else if (v.update && drawn[id] !== epoch) v.update();
+  drawn[id] = epoch;
+  try { localStorage.setItem('sit-tab', id); } catch (e) { }
+}
+async function start() {
+  for (const [group, items] of NAV) {
+    if (group) { const h = document.createElement('h4'); h.textContent = group; $('nav').appendChild(h); }
+    for (const [k, title] of items) {
+      const s = document.createElement('section'); s.id = 't-' + k; s.hidden = true; $('main').appendChild(s);
+      const b = document.createElement('button'); b.id = 'b-' + k; b.textContent = title; b.addEventListener('click', () => show(k)); $('nav').appendChild(b);
+    }
+  }
+  setStatus('Loading…', 'busy');
+  let j;
+  try { j = await api('/api/state'); } catch (e) { setStatus('Not loaded', 'err'); $('warn').hidden = false; $('warn').textContent = e.message; return; }
+  S = j.state; ST = j.stats; RND = j.random; DATA_PATH = j.dataPath; EMBEDDED = !!j.embedded;
+  S.views = S.views || {};
+  S.notes = Object.assign({ spirits: {}, adversaries: {}, scenarios: {} }, S.notes);
+  for (const g of S.games) { while (g.players.length < 6) g.players.push({ name: '', spirit: '', aspect: '' }); g.ending = g.ending || ''; g.notes = g.notes || ''; }
+  for (const a of S.content.adversaries) while (a.diff.length < 7) a.diff.push(null);
+  if (j.warning) { $('warn').hidden = false; $('warn').textContent = j.warning; }
+  setStatus('All changes saved');
+  let first = 'games';
+  try { first = localStorage.getItem('sit-tab') || 'games'; } catch (e) { }
+  show(first);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F9') { e.preventDefault(); reroll(); }
+    else if (e.key === 'Escape' && active === 'games' && views.games.sel >= 0 && !e.defaultPrevented) views.games.close();
+  });
+  try { new EventSource('/api/alive'); } catch (e) { }
+  try { navigator.locks && navigator.locks.request('sit-alive', () => new Promise(() => { })); } catch (e) { }
+}
+start();
+</script>
+</body>
+</html>
